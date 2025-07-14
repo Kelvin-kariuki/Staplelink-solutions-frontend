@@ -1,0 +1,134 @@
+import React from "react";
+import { Star, ShoppingCart, Eye, Edit, Trash2 } from "lucide-react";
+import { useCart } from "@/components/contexts/CartContext";
+import { useAuth } from "@/components/contexts/AuthContext";
+import type { Product } from "../types";
+import { showToast } from "@/components/ui/Toaster";
+
+interface ProductCardProps {
+  product: Product;
+  showAdminControls?: boolean;
+}
+
+const ProductCard: React.FC<ProductCardProps> = ({
+  product,
+  showAdminControls = false,
+}) => {
+  const { addToCart } = useCart();
+  const { user } = useAuth();
+
+  const handleAddToCart = () => {
+    if (!product.inStock) {
+      showToast("error", "Product is out of stock");
+      return;
+    }
+    addToCart(product);
+    showToast("success", "Product added to cart");
+  };
+
+  const handleUpdate = () => {
+    showToast("info", "Product update feature coming soon");
+  };
+
+  const handleDelete = () => {
+    showToast("info", "Product delete feature coming soon");
+  };
+
+  return (
+    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg overflow-hidden hover:shadow-xl transition-shadow duration-300">
+      <div className="relative">
+        <img
+          src={product.image}
+          alt={product.name}
+          className="w-full h-48 object-cover"
+        />
+        <div className="absolute top-2 right-2">
+          <span
+            className={`px-2 py-1 text-xs font-semibold rounded-full ${
+              product.inStock
+                ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+                : "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+            }`}
+          >
+            {product.inStock ? "In Stock" : "Out of Stock"}
+          </span>
+        </div>
+      </div>
+
+      <div className="p-6">
+        <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2 line-clamp-2">
+          {product.name}
+        </h3>
+
+        <div className="flex items-center mb-2">
+          <div className="flex items-center">
+            {[...Array(5)].map((_, i) => (
+              <Star
+                key={i}
+                className={`h-4 w-4 ${
+                  i < product.rating
+                    ? "text-yellow-400 fill-current"
+                    : "text-gray-300 dark:text-gray-600"
+                }`}
+              />
+            ))}
+          </div>
+          {/* <span className="text-sm text-gray-500 dark:text-gray-400 ml-2">
+            ({product.reviews} reviews)
+          </span> */}
+        </div>
+
+        {/* <p className="text-gray-600 dark:text-gray-400 text-sm mb-4 line-clamp-2">
+          {product.description}
+        </p> */}
+
+        <div className="flex items-center justify-between mb-4">
+          <span className="text-2xl font-bold text-gray-900 dark:text-white">
+            KSh {product.price.toLocaleString()}
+          </span>
+          <span className="text-sm text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded">
+            {product.category}
+          </span>
+        </div>
+
+        <div className="flex gap-2">
+          <button
+            onClick={handleAddToCart}
+            disabled={!product.inStock}
+            className={`flex-1 flex items-center justify-center px-4 py-2 rounded-lg font-medium transition-colors duration-200 ${
+              product.inStock
+                ? "bg-blue-600 text-white hover:bg-blue-700"
+                : "bg-gray-300 text-gray-500 cursor-not-allowed"
+            }`}
+          >
+            <ShoppingCart className="h-4 w-4 mr-2" />
+            Add to Cart
+          </button>
+
+          <button className="px-4 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors duration-200">
+            <Eye className="h-4 w-4" />
+          </button>
+
+          {showAdminControls && user?.isAdmin && (
+            <>
+              <button
+                onClick={handleUpdate}
+                className="px-4 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors duration-200"
+              >
+                <Edit className="h-4 w-4" />
+              </button>
+              <button
+                onClick={handleDelete}
+                className="px-4 py-2 border border-red-300 text-red-600 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors duration-200"
+              >
+                <Trash2 className="h-4 w-4" />
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default ProductCard;
