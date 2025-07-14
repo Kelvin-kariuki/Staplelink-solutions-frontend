@@ -1,5 +1,169 @@
-const Header = () => {
-  return <div>Header</div>;
+import React, { useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { Menu, X, ShoppingCart, User, Moon, Sun } from "lucide-react";
+import { ROUTES } from "@/components/routes/routeConstants";
+import { Button } from "@/components/ui/button";
+import { useTheme } from "@/components/contexts/ThemeContext";
+import { useAuth } from "@/components/contexts/AuthContext";
+import { useCart } from "@/components/contexts/CartContext";
+import MobileMenu from "./MobileMenu";
+import Logo from "./Logo";
+
+const Header: React.FC = () => {
+  const { isDark, toggleTheme } = useTheme();
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const { user, logout } = useAuth();
+  const { itemCount } = useCart();
+  const isAuthenticated = false;
+  const location = useLocation();
+
+  const isActive = (path: string) => location.pathname === path;
+
+  const navLinkClass = (path: string) => {
+    return `px-3 py-2 rounded-md text-sm font-medium transition-colors ${
+      isActive(path)
+        ? "bg-blue-600 text-white"
+        : "text-gray-700 hover:bg-blue-50 hover:text-blue-600"
+    }`;
+  };
+
+  const toggleMobileMenu = () => {
+    setIsMobileMenuOpen(!isMobileMenuOpen);
+  };
+
+  const closeMobileMenu = () => {
+    setIsMobileMenuOpen(false);
+  };
+
+  return (
+    <>
+      <nav className="fixed top-0 left-0 right-0 z-50 bg-white dark:bg-gray-800 shadow-lg transition-colors duration-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center h-16">
+            {/* Logo */}
+            <Link to="/" className="flex items-center space-x-2">
+              <div className="flex items-center space-x-2">
+                <Logo />
+              </div>
+            </Link>
+
+            {/* Desktop Navigation */}
+            <div className="flex items-center space-x-6">
+              <nav className="hidden md:flex space-x-4">
+                <Link to={ROUTES.HOME} className={navLinkClass(ROUTES.HOME)}>
+                  Home
+                </Link>
+                <Link
+                  to={ROUTES.PRODUCTS_LIST}
+                  className={navLinkClass(ROUTES.PRODUCTS_LIST)}
+                >
+                  Products
+                </Link>
+                <Link to={ROUTES.ABOUT} className={navLinkClass(ROUTES.ABOUT)}>
+                  About
+                </Link>
+                <Link
+                  to={ROUTES.CONTACT}
+                  className={navLinkClass(ROUTES.CONTACT)}
+                >
+                  Contact
+                </Link>
+                {isAuthenticated && (
+                  <Link
+                    to={ROUTES.ORDERS_LIST}
+                    className={navLinkClass(ROUTES.ORDERS_LIST)}
+                  >
+                    My Orders
+                  </Link>
+                )}
+              </nav>
+            </div>
+
+            {/* Right Side Icons */}
+            <div className="flex items-center space-x-4">
+              {/* Theme Toggle */}
+              <Button
+                onClick={toggleTheme}
+                className="hidden md:block p-2 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors duration-200"
+                aria-label="Toggle theme"
+                variant="ghost"
+              >
+                {isDark ? (
+                  <Sun className="h-5 w-5" />
+                ) : (
+                  <Moon className="h-5 w-5" />
+                )}
+              </Button>
+
+              {/* Cart - Desktop Only */}
+              <Link
+                to="/cart"
+                className="hidden md:block relative p-2 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors duration-200"
+              >
+                <ShoppingCart className="h-5 w-5" />
+                {itemCount > 0 && (
+                  <span className="absolute -top-1 -right-1 bg-blue-600 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
+                    {itemCount}
+                  </span>
+                )}
+              </Link>
+
+              {/* User Auth - Desktop Only */}
+              {user ? (
+                <div className="hidden md:block relative group">
+                  <Button className="flex items-center space-x-2 p-2 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors duration-200">
+                    <User className="h-5 w-5" />
+                    <span className="hidden sm:inline text-sm">
+                      {user.name}
+                    </span>
+                  </Button>
+                  <div className="absolute right-0 mt-2 w-48 bg-white dark:bg-gray-800 rounded-lg shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200">
+                    <Button
+                      variant="ghost"
+                      onClick={logout}
+                      className="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+                    >
+                      Sign Out
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <Button
+                  // onClick={() => setIsAuthModalOpen(true)}
+                  className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200"
+                >
+                  <User className="h-4 w-4" />
+                  <span className="text-sm hidden md:inline">Sign In</span>
+                </Button>
+              )}
+
+              {/* Mobile Menu Toggle */}
+              <div className="md:hidden">
+                <Button
+                  onClick={toggleMobileMenu}
+                  variant="ghost"
+                  aria-expanded="false"
+                >
+                  <span className="sr-only">Open main menu</span>
+                  {isMobileMenuOpen ? (
+                    <X className="h-6 w-6" />
+                  ) : (
+                    <Menu className="h-6 w-6" />
+                  )}
+                </Button>
+              </div>
+            </div>
+          </div>
+          {/* Mobile Menu Component */}
+          <MobileMenu
+            isOpen={isMobileMenuOpen}
+            onClose={closeMobileMenu}
+            isAuthenticated={isAuthenticated}
+          />
+        </div>
+      </nav>
+    </>
+  );
 };
 
 export default Header;
