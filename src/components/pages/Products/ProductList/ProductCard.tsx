@@ -3,7 +3,7 @@ import { Star, ShoppingCart, Eye, Edit, Trash2 } from "lucide-react";
 import { useCart } from "@/components/contexts/CartContext";
 import { useAuth } from "@/components/contexts/AuthContext";
 import type { Product } from "../types";
-import { showToast } from "@/components/ui/Toaster";
+import { useToast } from "@/components/ui/Toaster";
 import { useTheme } from "@/components/contexts/ThemeContext";
 import { Button } from "@/components/ui/button";
 
@@ -20,23 +20,24 @@ const ProductCard: React.FC<ProductCardProps> = ({
 }) => {
   const { addToCart } = useCart();
   const { isDarkMode } = useTheme();
+  const addToast = (type: string, message: string) => useToast(type, message);
   const { user } = useAuth();
 
   const handleAddToCart = () => {
     if (!product.inStock) {
-      showToast("error", "Product is out of stock");
+      addToast("error", "Product is out of stock");
       return;
     }
     addToCart(product);
-    showToast("success", "Product added to cart");
+    addToast("success", "Product added to cart");
   };
 
   const handleUpdate = () => {
-    showToast("info", "Product update feature coming soon");
+    addToast("info", "Product update feature coming soon");
   };
 
   const handleDelete = () => {
-    showToast("info", "Product delete feature coming soon");
+    addToast("info", "Product delete feature coming soon");
   };
 
   return (

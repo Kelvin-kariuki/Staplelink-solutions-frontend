@@ -1,70 +1,104 @@
-import React, { useState, useEffect } from "react";
-import { CheckCircle, XCircle, Info, AlertCircle } from "lucide-react";
+import React, { createContext, useContext, useState } from "react";
+import { CheckCircle, XCircle, AlertCircle, Info } from "lucide-react";
 
 interface Toast {
   id: string;
-  type: "success" | "error" | "info" | "warning";
   message: string;
+  type: "success" | "error" | "warning" | "info";
+  duration?: number;
 }
 
-const icons = {
-  success: CheckCircle,
-  error: XCircle,
-  info: Info,
-  warning: AlertCircle,
+interface ToastContextType {
+  addToast: (toast: Omit<Toast, "id">) => void;
+}
+
+const ToastContext = createContext<ToastContextType | undefined>(undefined);
+
+export const useToast = (p0: string, p1: string) => {
+  const context = useContext(ToastContext);
+  if (!context) {
+    throw new Error("useToast must be used within a ToastProvider");
+  }
+  return context;
 };
 
-const colors = {
-  success: "bg-green-500",
-  error: "bg-red-500",
-  info: "bg-blue-500",
-  warning: "bg-yellow-500",
-};
-
-export const Toaster: React.FC = () => {
+export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({
+  children,
+}) => {
   const [toasts, setToasts] = useState<Toast[]>([]);
 
-  useEffect(() => {
-    const handleToast = (event: CustomEvent<Toast>) => {
-      const toast = event.detail;
-      setToasts((prev) => [...prev, toast]);
+  const addToast = (toast: Omit<Toast, "id">) => {
+    const id = Date.now().toString();
+    const newToast = { ...toast, id };
+    setToasts((prev) => [...prev, newToast]);
 
-      setTimeout(() => {
-        setToasts((prev) => prev.filter((t) => t.id !== toast.id));
-      }, 3000);
-    };
+    setTimeout(() => {
+      setToasts((prev) => prev.filter((t) => t.id !== id));
+    }, toast.duration || 3000);
+  };
 
-    window.addEventListener("show-toast", handleToast as EventListener);
-    return () =>
-      window.removeEventListener("show-toast", handleToast as EventListener);
-  }, []);
+  const removeToast = (id: string) => {
+    setToasts((prev) => prev.filter((t) => t.id !== id));
+  };
 
   return (
-    <div className="fixed top-20 right-4 z-50 space-y-2">
-      {toasts.map((toast) => {
-        const Icon = icons[toast.type];
-        return (
-          <div
+    <ToastContext.Provider value={{ addToast }}>
+      {children}
+      <div className="fixed top-4 right-4 space-y-2 z-50">
+        {toasts.map((toast) => (
+          <ToastItem
             key={toast.id}
-            className={`${
-              colors[toast.type]
-            } text-white px-4 py-3 rounded-lg shadow-lg flex items-center space-x-2 animate-in slide-in-from-right duration-300`}
-          >
-            <Icon className="h-5 w-5" />
-            <span>{toast.message}</span>
-          </div>
-        );
-      })}
-    </div>
+            toast={toast}
+            onRemove={() => removeToast(toast.id)}
+          />
+        ))}
+      </div>
+    </ToastContext.Provider>
   );
 };
 
-export const showToast = (type: Toast["type"], message: string) => {
-  const toast: Toast = {
-    id: Date.now().toString(),
-    type,
-    message,
+const ToastItem: React.FC<{ toast: Toast; onRemove: () => void }> = ({
+  toast,
+  onRemove,
+}) => {
+  const getIcon = () => {
+    switch (toast.type) {
+      case "success":
+        return <CheckCircle className="text-green-500" size={20} />;
+      case "error":
+        return <XCircle className="text-red-500" size={20} />;
+      case "warning":
+        return <AlertCircle className="text-yellow-500" size={20} />;
+      case "info":
+        return <Info className="text-blue-500" size={20} />;
+    }
   };
 
-  window.dispatchEvent(new CustomEvent("show-toast", { detail: toast }));
+  const getBackgroundColor = () => {
+    switch (toast.type) {
+      case "success":
+        return "bg-green-50 border-green-200";
+      case "error":
+        return "bg-red-50 border-red-200";
+      case "warning":
+        return "bg-yellow-50 border-yellow-200";
+      case "info":
+        return "bg-blue-50 border-blue-200";
+    }
+  };
+
+  return (
+    <div
+      className={`flex items-center space-x-3 p-4 rounded-md border ${getBackgroundColor()} shadow-lg transition-all duration-300`}
+    >
+      {getIcon()}
+      <span className="text-gray-900">{toast.message}</span>
+      <button
+        onClick={onRemove}
+        className="text-gray-400 hover:text-gray-600 transition-colors"
+      >
+        <XCircle size={16} />
+      </button>
+    </div>
+  );
 };
