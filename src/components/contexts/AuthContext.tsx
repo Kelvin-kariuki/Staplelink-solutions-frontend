@@ -1,17 +1,18 @@
-import React, { createContext, useContext, useState } from "react";
+import React, { createContext, useContext, useState, type ReactNode } from "react";
 
 interface User {
   id: string;
-  name: string;
   email: string;
-  isAdmin: boolean;
+  name: string;
+  role: "admin" | "customer";
 }
 
 interface AuthContextType {
   user: User | null;
-  login: (email: string, password: string) => Promise<void>;
+  login: (email: string, password: string) => Promise<boolean>;
+  register: (email: string, password: string, name: string) => Promise<boolean>;
   logout: () => void;
-  register: (name: string, email: string, password: string) => Promise<void>;
+  isAdmin: boolean;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -24,39 +25,58 @@ export const useAuth = () => {
   return context;
 };
 
-export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
+export const AuthProvider: React.FC<{ children: ReactNode }> = ({
   children,
 }) => {
   const [user, setUser] = useState<User | null>(null);
 
-  const login = async (email: string, password: string) => {
-    // Simulate login - in real app, this would call an API
-    const mockUser: User = {
-      id: "1",
-      name: "John Doe",
-      email: email,
-      isAdmin: email === "admin@example.com",
-    };
-    setUser(mockUser);
+  const login = async (email: string, password: string): Promise<boolean> => {
+    // Mock login logic
+    if (email === "admin@techsolutions.com" && password === "admin123") {
+      setUser({
+        id: "1",
+        email: "admin@techsolutions.com",
+        name: "Admin User",
+        role: "admin",
+      });
+      return true;
+    } else if (email && password) {
+      setUser({
+        id: "2",
+        email,
+        name: "Customer User",
+        role: "customer",
+      });
+      return true;
+    }
+    return false;
+  };
+
+  const register = async (
+    email: string,
+    password: string,
+    name: string
+  ): Promise<boolean> => {
+    if (email && password && name) {
+      setUser({
+        id: Date.now().toString(),
+        email,
+        name,
+        role: "customer",
+      });
+      return true;
+    }
+    return false;
   };
 
   const logout = () => {
     setUser(null);
   };
 
-  const register = async (name: string, email: string, password: string) => {
-    // Simulate registration - in real app, this would call an API
-    const mockUser: User = {
-      id: "2",
-      name: name,
-      email: email,
-      isAdmin: false,
-    };
-    setUser(mockUser);
-  };
+  const isAdmin = user?.role === "admin";
 
   return (
-    <AuthContext.Provider value={{ user, login, logout, register }}>
+    <AuthContext.Provider value={{ user, login, register, logout, isAdmin }}>
       {children}
     </AuthContext.Provider>
   );
