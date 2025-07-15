@@ -4,6 +4,7 @@ import { useCart } from "@/components/contexts/CartContext";
 import { useAuth } from "@/components/contexts/AuthContext";
 import type { Product } from "../types";
 import { showToast } from "@/components/ui/Toaster";
+import { useTheme } from "@/components/contexts/ThemeContext";
 
 interface ProductCardProps {
   product: Product;
@@ -15,6 +16,7 @@ const ProductCard: React.FC<ProductCardProps> = ({
   showAdminControls = false,
 }) => {
   const { addToCart } = useCart();
+  const { isDarkMode } = useTheme();
   const { user } = useAuth();
 
   const handleAddToCart = () => {
@@ -35,7 +37,11 @@ const ProductCard: React.FC<ProductCardProps> = ({
   };
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg overflow-hidden hover:shadow-xl transition-shadow duration-300">
+    <div
+      className={`${
+        isDarkMode ? "bg-gray-800 border-gray-700" : "bg-white border-gray-200"
+      } border rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-all duration-300 hover:scale-105`}
+    >
       <div className="relative">
         <img
           src={product.image}

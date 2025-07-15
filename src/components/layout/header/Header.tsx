@@ -10,7 +10,7 @@ import MobileMenu from "./MobileMenu";
 import Logo from "./Logo";
 
 const Header: React.FC = () => {
-  const { isDark, toggleTheme } = useTheme();
+  const { isDarkMode, toggleTheme } = useTheme();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const { user, logout } = useAuth();
   const { itemCount } = useCart();
@@ -22,8 +22,12 @@ const Header: React.FC = () => {
   const navLinkClass = (path: string) => {
     return `px-3 py-2 rounded-md text-sm font-medium transition-colors ${
       isActive(path)
-        ? "bg-blue-600 text-white"
-        : "text-gray-700 hover:bg-blue-50 hover:text-blue-600"
+        ? "text-blue-600 bg-blue-50 dark:bg-blue-900/20"
+        : `${
+            isDarkMode
+              ? "text-gray-300 hover:text-white"
+              : "text-gray-700 hover:text-blue-600"
+          }`
     }`;
   };
 
@@ -37,12 +41,22 @@ const Header: React.FC = () => {
 
   return (
     <>
-      <nav className="fixed top-0 left-0 right-0 z-50 bg-white dark:bg-gray-800 shadow-lg transition-colors duration-200">
+      <nav
+        className={`sticky top-0 z-50 ${
+          isDarkMode
+            ? "bg-gray-900 border-gray-700"
+            : "bg-white border-gray-200"
+        } border-b transition-colors duration-300`}
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             {/* Logo */}
             <Link to="/" className="flex items-center space-x-2">
-              <div className="flex items-center space-x-2">
+              <div
+                className={`text-xl font-bold ${
+                  isDarkMode ? "text-white" : "text-blue-600"
+                } hover:text-blue-500 transition-colors`}
+              >
                 <Logo />
               </div>
             </Link>
@@ -88,10 +102,10 @@ const Header: React.FC = () => {
                 aria-label="Toggle theme"
                 variant="ghost"
               >
-                {isDark ? (
-                  <Sun className="h-5 w-5" />
+                {isDarkMode ? (
+                  <Sun className="h-6 w-6" />
                 ) : (
-                  <Moon className="h-5 w-5" />
+                  <Moon className="h-6 w-6" />
                 )}
               </Button>
 
@@ -128,28 +142,41 @@ const Header: React.FC = () => {
                   </div>
                 </div>
               ) : (
-                <Button
-                  // onClick={() => setIsAuthModalOpen(true)}
-                  className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200"
-                >
+                <Button className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200">
                   <User className="h-4 w-4" />
-                  <span className="text-sm hidden md:inline">Sign In</span>
+                  <span className="text-sm text-white hidden md:inline">
+                    Sign In
+                  </span>
                 </Button>
               )}
 
-              {/* Mobile Menu Toggle */}
-              <div className="md:hidden">
+              {/* Mobile menu buttons - Theme toggle + Hamburger */}
+              <div className="md:hidden flex items-center space-x-2">
+                <Button
+                  size="lg"
+                  onClick={toggleTheme}
+                  className={`p-2 rounded-md ${
+                    isDarkMode
+                      ? "text-gray-300 hover:text-white"
+                      : "text-gray-700 hover:text-blue-600"
+                  } transition-colors`}
+                  variant="ghost"
+                  aria-label="Toggle theme"
+                >
+                  {isDarkMode ? <Sun size={30} /> : <Moon size={30} />}
+                </Button>
                 <Button
                   onClick={toggleMobileMenu}
+                  className={`p-2 rounded-md ${
+                    isDarkMode
+                      ? "text-gray-300 hover:text-white"
+                      : "text-gray-700 hover:text-blue-600"
+                  } transition-colors`}
                   variant="ghost"
-                  aria-expanded="false"
+                  aria-expanded={isMobileMenuOpen}
                 >
                   <span className="sr-only">Open main menu</span>
-                  {isMobileMenuOpen ? (
-                    <X className="h-6 w-6" />
-                  ) : (
-                    <Menu className="h-6 w-6" />
-                  )}
+                  {isMobileMenuOpen ? <X size={30} /> : <Menu size={30} />}
                 </Button>
               </div>
             </div>

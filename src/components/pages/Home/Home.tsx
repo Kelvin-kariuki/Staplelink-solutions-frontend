@@ -6,7 +6,7 @@ import CustomerReviews from "./CustomerReviews";
 
 const Home: React.FC = () => {
   return (
-    <div className="space-y-16 py-20 bg-gradient-to-b from-blue-50 to-white dark:bg-gray-900">
+    <div>
       <HeroSection />
       <FeaturedProducts />
       <TopSellingDevices />
