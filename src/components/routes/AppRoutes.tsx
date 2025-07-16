@@ -16,6 +16,7 @@ import {
 import ProtectedRoute from "./ProtectedRoute";
 import NotFound from "../pages/NotFound";
 import ProductList from "../pages/Products/ProductList";
+import CartPage from "../pages/Cart";
 
 const AppRoutes: React.FC = () => {
   const isAuthenticated = false;
@@ -27,6 +28,7 @@ const AppRoutes: React.FC = () => {
       <Route path={ROUTES.PRODUCTS_LIST} element={<ProductList />} />
       <Route path={ROUTES.ABOUT} element={<About />} />
       <Route path={ROUTES.CONTACT} element={<Contact />} />
+      <Route path={ROUTES.CART} element={<CartPage />} />
 
       {/* Auth Routes - Only accesible when not authenticated */}
       <Route

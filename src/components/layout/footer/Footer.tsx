@@ -53,7 +53,7 @@ const Footer: React.FC = () => {
               </li>
               <li>
                 <a
-                  href="/shop"
+                  href="/products-list"
                   className="text-gray-300 text-lg hover:text-blue-400 transition-colors"
                 >
                   Shop

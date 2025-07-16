@@ -6,6 +6,7 @@ export const ROUTES = {
   ORDER_DETAIL: "/orders-lis/:id",
   ABOUT: "/about",
   CONTACT: "/contact",
+  CART: "/cart",
 
   //Auth routes
   AUTH: "/auth",
