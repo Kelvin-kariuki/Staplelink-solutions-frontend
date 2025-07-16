@@ -1,7 +1,19 @@
 import React from "react";
 import { MessageCircle } from "lucide-react";
+import { useLocation } from "react-router-dom";
+import { ROUTES } from "@/components/routes/routeConstants";
 
 const WhatsAppButton: React.FC = () => {
+  const location = useLocation();
+
+  const authRoutes: string[] = [
+    ROUTES.SIGN_IN,
+    ROUTES.SIGN_UP,
+    ROUTES.FORGOT_PASSWORD,
+    ROUTES.VALIDATE_TOKEN,
+    ROUTES.RESET_PASSWORD,
+  ];
+
   const handleWhatsAppClick = () => {
     const phoneNumber = "254789232117";
     const message = "Hello! I need help with your tech solutions.";
@@ -10,6 +22,11 @@ const WhatsAppButton: React.FC = () => {
     )}`;
     window.open(url, "_blank");
   };
+
+  // Don't render on auth pages
+  if (authRoutes.includes(location.pathname)) {
+    return null;
+  }
 
   return (
     <button
