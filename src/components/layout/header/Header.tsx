@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Menu, X, ShoppingCart, User, Moon, Sun } from "lucide-react";
 import { ROUTES } from "@/components/routes/routeConstants";
 import { Button } from "@/components/ui/button";
@@ -16,6 +16,7 @@ const Header: React.FC = () => {
   const { itemCount } = useCart();
   const isAuthenticated = false;
   const location = useLocation();
+  const navigate = useNavigate();
 
   const isActive = (path: string) => location.pathname === path;
 
@@ -38,6 +39,11 @@ const Header: React.FC = () => {
   const closeMobileMenu = () => {
     setIsMobileMenuOpen(false);
   };
+
+  const handleSignInClick = () => {
+    navigate(ROUTES.SIGN_IN);
+  };
+
 
   return (
     <>
@@ -142,7 +148,10 @@ const Header: React.FC = () => {
                   </div>
                 </div>
               ) : (
-                <Button className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200">
+                <Button
+                  onClick={handleSignInClick}
+                  className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200"
+                >
                   <User className="h-4 w-4" />
                   <span className="text-sm text-white hidden md:inline">
                     Sign In

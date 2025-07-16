@@ -19,11 +19,16 @@ const StapplelinkLogo: React.FC<StapplelinkLogoProps> = ({
       xmlns="http://www.w3.org/2000/svg"
       className={className}
     >
-      {/* Define gradient */}
+      {/* Define gradients */}
       <defs>
-        <linearGradient id="blueGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+        <linearGradient id="blueGradient" x1="0%" y1="0%" x2="100%" y2="0%">
           <stop offset="0%" style={{stopColor:"#4A90E2", stopOpacity:1}} />
-          <stop offset="100%" style={{stopColor:"#357ABD", stopOpacity:1}} />
+          <stop offset="100%" style={{stopColor:"#4A90E2", stopOpacity:1}} />
+        </linearGradient>
+        
+        <linearGradient id="checkGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" style={{stopColor:"#4A90E2", stopOpacity:1}} />
+          <stop offset="100%" style={{stopColor:"#4A90E2", stopOpacity:1}} />
         </linearGradient>
       </defs>
       
@@ -31,44 +36,45 @@ const StapplelinkLogo: React.FC<StapplelinkLogoProps> = ({
       <text 
         x="0" 
         y="20" 
-        fontFamily="Arial, sans-serif" 
+        fontFamily="Inter, 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif" 
         fontSize="22" 
-        fontWeight="normal" 
+        fontWeight="500" 
         fill="url(#blueGradient)" 
         fontStyle="italic"
+        letterSpacing="-0.5px"
       >
         staplelink
       </text>
       
-      {/* Checkmark circle icon */}
+      {/* Checkmark circle icon - positioned closer to text */}
       <circle 
-        cx="119" 
-        cy="12" 
+        cx="110" 
+        cy="14" 
         r="8" 
-        fill="url(#blueGradient)" 
-        stroke="#357ABD" 
-        strokeWidth="1"
+        fill="url(#checkGradient)" 
+        stroke="none"
       />
       
-      {/* White checkmark inside circle */}
+      {/* White checkmark inside circle - extends beyond circle like original */}
       <path 
-        d="M 116 12 L 118 14 L 122 10" 
+       d="M 106 14 L 109 17 L 114 11"  
         stroke="white" 
-        strokeWidth="1.8" 
+        strokeWidth="2" 
         fill="none" 
         strokeLinecap="round" 
         strokeLinejoin="round"
       />
       
-      {/* "Solutions" text below */}
+      {/* "Solutions" text below - better positioned */}
       <text 
-        x="12" 
-        y="35" 
-        fontFamily="Arial, sans-serif" 
+        x="35" 
+        y="36" 
+        fontFamily="Inter, 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif" 
         fontSize="16" 
-        fontWeight="normal" 
+        fontWeight="500" 
         fill="url(#blueGradient)" 
         fontStyle="italic"
+        letterSpacing="0.3px"
       >
         Solutions
       </text>

@@ -2,8 +2,6 @@ import React, { useState } from "react";
 import { X, CreditCard, Smartphone } from "lucide-react";
 import type { CheckoutModalProps } from "../pages/Cart/cart.types";
 
-
-
 const CheckoutModal: React.FC<CheckoutModalProps> = ({
   isOpen,
   onClose,
@@ -49,16 +47,16 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
         <div className="p-6">
           {/* Order Summary */}
           <div className="mb-6">
-            <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-4">
+            <h3 className="text-lg leading-comfy font-medium text-gray-900 dark:text-white mb-4">
               Order Summary
             </h3>
             <div className="space-y-2">
               {cartItems.map((item) => (
                 <div key={item.id} className="flex justify-between text-sm">
-                  <span className="text-gray-600 dark:text-gray-400">
+                  <span className="text-md leading-comfy font-medium text-gray-600 dark:text-gray-400">
                     {item.name} x {item.quantity}
                   </span>
-                  <span className="font-medium text-gray-900 dark:text-white">
+                  <span className="text-md leading-comfy font-medium text-gray-900 dark:text-white">
                     KSh {(item.price * item.quantity).toLocaleString()}
                   </span>
                 </div>
@@ -90,7 +88,9 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   className="w-4 h-4 text-blue-600"
                 />
                 <Smartphone className="w-5 h-5 text-green-600" />
-                <span className="text-gray-700 dark:text-gray-300">M-Pesa</span>
+                <span className="text-gray-700 text-md leading-comfy dark:text-gray-300">
+                  M-Pesa
+                </span>
               </label>
               <label className="flex items-center space-x-3 cursor-pointer">
                 <input
@@ -104,7 +104,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   className="w-4 h-4 text-blue-600"
                 />
                 <CreditCard className="w-5 h-5 text-blue-600" />
-                <span className="text-gray-700 dark:text-gray-300">
+                <span className="text-gray-700 text-md leading-comfy dark:text-gray-300">
                   Paybill
                 </span>
               </label>
@@ -114,7 +114,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
           {/* Payment Form */}
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              <label className="block text-md leading-comfy font-semibold text-gray-700 dark:text-gray-300 mb-2">
                 Full Name
               </label>
               <input
@@ -129,7 +129,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              <label className="block text-md leading-comfy font-semibold text-gray-700 dark:text-gray-300 mb-2">
                 Phone Number
               </label>
               <input
@@ -146,7 +146,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
             {paymentMethod === "paybill" && (
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                <label className="block text-md leading-comfy font-semibold text-gray-700 dark:text-gray-300 mb-2">
                   Account Number
                 </label>
                 <input
@@ -165,13 +165,13 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="flex-1 px-4 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-md hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+                className="flex-1 px-4 py-2 text-md leading-comfy font-semibold border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-md hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
+                className="flex-1 px-4 py-2 text-md leading-comfy font-semibold bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
               >
                 {paymentMethod === "mpesa"
                   ? "Send STK Push"

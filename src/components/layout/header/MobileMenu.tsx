@@ -16,7 +16,7 @@ const MobileView: React.FC<MobileViewProps> = ({
 }) => {
   // Mock hooks - replace with actual implementations
   const isDark = false;
-  const itemCount = 3;
+  const itemCount = 1;
 
   const handleLogout = () => {
     console.log("Log Out!");
@@ -105,7 +105,7 @@ const MobileView: React.FC<MobileViewProps> = ({
                 isDark ? "text-gray-300" : "text-gray-700"
               } mb-2`}
             >
-              User Name {/* Replace with actual user name */}
+              User Name
             </p>
             <Link
               to={ROUTES.ORDERS_LIST}
@@ -131,7 +131,7 @@ const MobileView: React.FC<MobileViewProps> = ({
             className={`block w-full text-left px-3 py-2 rounded-md text-base font-medium bg-blue-600 text-white hover:bg-blue-700 transition-colors`}
             onClick={onClose}
           >
-            Sign In / Sign Up
+            Sign In
           </Link>
         )}
       </div>
