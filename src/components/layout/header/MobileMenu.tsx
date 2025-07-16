@@ -28,7 +28,7 @@ const MobileView: React.FC<MobileViewProps> = ({
   };
 
   const mobileNavLinkClass = (path: string) => {
-    return `block w-full text-left px-3 py-2 rounded-md text-base font-medium transition-colors ${
+    return `block w-full text-left px-3 py-2 rounded-md text-base leading-comfy font-medium transition-colors ${
       isActive(path)
         ? "text-blue-600 bg-blue-50 dark:bg-blue-900/20"
         : "text-gray-700 dark:text-gray-300 hover:text-blue-600 hover:bg-blue-50 dark:hover:text-white"

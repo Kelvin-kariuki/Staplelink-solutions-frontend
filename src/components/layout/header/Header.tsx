@@ -20,7 +20,7 @@ const Header: React.FC = () => {
   const isActive = (path: string) => location.pathname === path;
 
   const navLinkClass = (path: string) => {
-    return `px-3 py-2 rounded-md text-sm font-medium transition-colors ${
+    return `px-3 py-2 rounded-md text-md leading-comfy font-semibold transition-colors ${
       isActive(path)
         ? "text-blue-600 bg-blue-50 dark:bg-blue-900/20"
         : `${

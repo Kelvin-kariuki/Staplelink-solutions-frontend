@@ -1,15 +1,7 @@
 import React from "react";
-import {
-  Mail,
-  Phone,
-  MapPin,
-  MessageCircle,
-  Clock,
-} from "lucide-react";
+import { Mail, Phone, MapPin, MessageCircle, Clock } from "lucide-react";
 import { useTheme } from "@/components/contexts/ThemeContext";
 import type { ContactInfoProps } from "./contact.types";
-
-
 
 const ContactInfo: React.FC<ContactInfoProps> = ({
   contactInfo = [
@@ -51,7 +43,7 @@ const ContactInfo: React.FC<ContactInfoProps> = ({
       } border rounded-lg shadow-sm p-8`}
     >
       <h2
-        className={`text-2xl font-bold ${
+        className={`text-2xl leading-tightest font-bold ${
           isDarkMode ? "text-white" : "text-gray-900"
         } mb-6`}
       >
@@ -69,7 +61,7 @@ const ContactInfo: React.FC<ContactInfoProps> = ({
             </div>
             <div>
               <h3
-                className={`text-lg font-semibold ${
+                className={`text-lg leading-comfy font-semibold ${
                   isDarkMode ? "text-white" : "text-gray-900"
                 }`}
               >
@@ -77,7 +69,7 @@ const ContactInfo: React.FC<ContactInfoProps> = ({
               </h3>
               <a
                 href={info.action}
-                className={`${
+                className={`text-md leading-comfy ${
                   isDarkMode ? "text-gray-300" : "text-gray-600"
                 } hover:text-blue-600 transition-colors`}
               >
@@ -100,17 +92,17 @@ const ContactInfo: React.FC<ContactInfoProps> = ({
         <div className="space-y-2">
           <div className="flex justify-between">
             <span
-              className={`${isDarkMode ? "text-gray-300" : "text-gray-600"}`}
+              className={`text-md leading-comfy ${isDarkMode ? "text-gray-300" : "text-gray-600"}`}
             >
               Monday - Friday
             </span>
             <span
-              className={`${isDarkMode ? "text-gray-300" : "text-gray-600"}`}
+              className={`text-md leading-comfy ${isDarkMode ? "text-gray-300" : "text-gray-600"}`}
             >
               8:00 AM - 6:00 PM
             </span>
           </div>
-          <div className="flex justify-between">
+          <div className="flex justify-between text-md leading-comfy">
             <span
               className={`${isDarkMode ? "text-gray-300" : "text-gray-600"}`}
             >
@@ -140,7 +132,7 @@ const ContactInfo: React.FC<ContactInfoProps> = ({
       <div className="mt-8">
         <button
           onClick={handleWhatsAppClick}
-          className="w-full bg-green-600 text-white py-3 px-4 rounded-lg hover:bg-green-700 transition-colors flex items-center justify-center space-x-2"
+          className="w-full bg-green-600 text-white text-lg leading-comfy font-semibold py-3 px-4 rounded-lg hover:bg-green-700 transition-colors flex items-center justify-center space-x-2"
         >
           <MessageCircle size={20} />
           <span>Chat on WhatsApp</span>

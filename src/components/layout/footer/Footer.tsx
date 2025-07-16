@@ -33,7 +33,7 @@ const Footer: React.FC = () => {
                 className="h-35 w-60 text-xl font-bold mb-4 text-blue-400"
               />
             </div>
-            <p className="text-gray-300 mb-4 text-lg transition-colors duration-200">
+            <p className="text-gray-300 mb-4 text-lg leading-comfy transition-colors duration-200">
               Business automation solutions provider for homes and businesses
               across Africa.
             </p>
@@ -46,7 +46,7 @@ const Footer: React.FC = () => {
               <li>
                 <a
                   href="/"
-                  className="text-gray-300 text-lg hover:text-blue-400 transition-colors transition-colors duration-200"
+                  className="text-gray-300 text-lg leading-comfy hover:text-blue-400 transition-colors transition-colors duration-200"
                 >
                   Home
                 </a>
@@ -54,7 +54,7 @@ const Footer: React.FC = () => {
               <li>
                 <a
                   href="/products-list"
-                  className="text-gray-300 text-lg hover:text-blue-400 transition-colors"
+                  className="text-gray-300 text-lg leading-comfy hover:text-blue-400 transition-colors"
                 >
                   Shop
                 </a>
@@ -62,7 +62,7 @@ const Footer: React.FC = () => {
               <li>
                 <a
                   href="/about"
-                  className="text-gray-300 text-lg hover:text-blue-400 transition-colors"
+                  className="text-gray-300 text-lg leading-comfy hover:text-blue-400 transition-colors"
                 >
                   About
                 </a>
@@ -70,7 +70,7 @@ const Footer: React.FC = () => {
               <li>
                 <a
                   href="/contact"
-                  className="text-gray-300 text-lg hover:text-blue-400 transition-colors"
+                  className="text-gray-300 text-lg leading-comfy hover:text-blue-400 transition-colors"
                 >
                   Contact
                 </a>
@@ -84,19 +84,19 @@ const Footer: React.FC = () => {
             <div className="space-y-2 text-gray-400">
               <div className="flex items-center space-x-2">
                 <MapPin className="h-5 w-5 text-gray-300 text-lg hover:text-blue-400 transition-colors" />
-                <span className="text-gray-300 text-lg hover:text-blue-400 transition-colors">
+                <span className="text-gray-300 text-lg leading-comfy hover:text-blue-400 transition-colors">
                   123 Business St, Nairobi, Kenya
                 </span>
               </div>
               <div className="flex items-center space-x-2">
                 <Phone className="h-5 w-5 text-gray-300 text-lg hover:text-blue-400 transition-colors" />
-                <span className="text-gray-300 text-lg hover:text-blue-400 transition-colors">
+                <span className="text-gray-300 text-lg leading-comfy hover:text-blue-400 transition-colors">
                   +254 789232117
                 </span>
               </div>
               <div className="flex items-center space-x-2">
                 <Mail className="h-5 w-5 text-gray-300 text-lg hover:text-blue-400 transition-colors" />
-                <span className="text-gray-300 text-lg hover:text-blue-400 transition-colors">
+                <span className="text-gray-300 text-lg leading-comfy hover:text-blue-400 transition-colors">
                   info@staplelinkssolutions.com
                 </span>
               </div>

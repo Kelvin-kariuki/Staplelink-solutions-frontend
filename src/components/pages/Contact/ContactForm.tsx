@@ -50,7 +50,7 @@ const ContactForm: React.FC<ContactFormProps> = ({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
             <label
-              className={`block text-sm font-medium ${
+              className={`block text-lg leading-comfy font-medium ${
                 isDarkMode ? "text-gray-300" : "text-gray-700"
               } mb-2`}
             >
@@ -73,7 +73,7 @@ const ContactForm: React.FC<ContactFormProps> = ({
           </div>
           <div>
             <label
-              className={`block text-sm font-medium ${
+              className={`block text-lg leading-comfy font-medium ${
                 isDarkMode ? "text-gray-300" : "text-gray-700"
               } mb-2`}
             >
@@ -98,7 +98,7 @@ const ContactForm: React.FC<ContactFormProps> = ({
 
         <div>
           <label
-            className={`block text-sm font-medium ${
+            className={`block text-lg leading-comfy font-medium ${
               isDarkMode ? "text-gray-300" : "text-gray-700"
             } mb-2`}
           >
@@ -122,7 +122,7 @@ const ContactForm: React.FC<ContactFormProps> = ({
 
         <div>
           <label
-            className={`block text-sm font-medium ${
+            className={`block text-lg leading-comfy font-medium ${
               isDarkMode ? "text-gray-300" : "text-gray-700"
             } mb-2`}
           >
@@ -146,7 +146,7 @@ const ContactForm: React.FC<ContactFormProps> = ({
 
         <button
           type="submit"
-          className="w-full bg-blue-600 text-white py-3 px-6 rounded-lg hover:bg-blue-700 transition-colors flex items-center justify-center space-x-2"
+          className="w-full bg-blue-600 text-white text-lg leading-comfy font-semibold py-3 px-6 rounded-lg hover:bg-blue-700 transition-colors flex items-center justify-center space-x-2"
         >
           <Send size={18} />
           <span>Send Message</span>

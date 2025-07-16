@@ -61,6 +61,16 @@ const FeaturedProducts: React.FC = () => {
 
   const maxIndex = featuredProducts.length - itemsPerView;
 
+  const handleEdit = (product: any) => {
+    // Handle product edit
+    console.log("Edit product:", product);
+  };
+
+  const handleDelete = (productId: string) => {
+    // Handle product delete
+    console.log("Delete product:", productId);
+  };
+
   return (
     <section className={`py-16 ${isDarkMode ? "bg-gray-900" : "bg-gray-50"}`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -73,7 +83,7 @@ const FeaturedProducts: React.FC = () => {
             Featured Products
           </h2>
           <p
-            className={`text-lg ${
+            className={`text-xl leading-comfy ${
               isDarkMode ? "text-gray-400" : "text-gray-600"
             }`}
           >
@@ -109,20 +119,28 @@ const FeaturedProducts: React.FC = () => {
           <div className="overflow-hidden mx-8">
             <div
               className="flex transition-transform duration-700 ease-in-out"
-              style={{ 
-                transform: `translateX(-${currentIndex * (100 / itemsPerView)}%)`,
+              style={{
+                transform: `translateX(-${
+                  currentIndex * (100 / itemsPerView)
+                }%)`,
               }}
             >
               {featuredProducts.map((product) => (
-                <div 
-                  key={product.id} 
+                <div
+                  key={product.id}
                   className={`flex-shrink-0 px-2 sm:px-4 ${
-                    itemsPerView === 1 ? 'w-full' : 
-                    itemsPerView === 2 ? 'w-1/2' : 
-                    'w-1/3'
+                    itemsPerView === 1
+                      ? "w-full"
+                      : itemsPerView === 2
+                      ? "w-1/2"
+                      : "w-1/3"
                   }`}
                 >
-                  <ProductCard product={product} />
+                  <ProductCard
+                    product={product}
+                    onDelete={handleDelete}
+                    onEdit={handleEdit}
+                  />
                 </div>
               ))}
             </div>

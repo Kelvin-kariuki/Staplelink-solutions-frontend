@@ -1,5 +1,3 @@
-import { fontFamily } from "tailwindcss/defaultTheme";
-
 /** @type {import('tailwindcss').Config} */
 export default {
   darkMode: ["class"],
@@ -11,11 +9,15 @@ export default {
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
       },
+      lineHeight: {
+        tightest: "1.1",
+        comfy: "1.6",
+      },
       fontFamily: {
-        sans: ["Inter", ...fontFamily.sans],
+        sans: ["Inter", "sans-serif"],
       },
       colors: {
-        background: "oklch(var(--background))", // Changed from hsl to oklch
+        background: "oklch(var(--background))",
         foreground: "oklch(var(--foreground))",
         card: {
           DEFAULT: "oklch(var(--card))",

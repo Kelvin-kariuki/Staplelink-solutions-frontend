@@ -19,7 +19,7 @@ const HeroSection: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
           <div>
             <h1
-              className={`text-4xl md:text-5xl font-bold ${
+              className={`text-4xl leading-tightest md:text-5xl font-bold ${
                 isDarkMode ? "text-white" : "text-gray-900"
               } mb-6`}
             >
@@ -28,7 +28,7 @@ const HeroSection: React.FC = () => {
               Provider
             </h1>
             <p
-              className={`text-xl ${
+              className={`text-xl leading-comfy ${
                 isDarkMode ? "text-gray-300" : "text-gray-600"
               } mb-8`}
             >
@@ -48,11 +48,11 @@ const HeroSection: React.FC = () => {
               </Link>
               <Link
                 to={"/contact"}
-                className={`${
+                className={`border px-8 py-3 "font-bold rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors ${
                   isDarkMode
                     ? "bg-gray-800 text-white border-gray-600"
                     : "bg-white text-gray-900 border-gray-300"
-                } border px-8 py-3 "font-bold rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors`}
+                } `}
               >
                 Get Quote
               </Link>
@@ -62,7 +62,7 @@ const HeroSection: React.FC = () => {
               <div className="flex items-center space-x-3">
                 <CheckCircle className="text-green-500" size={20} />
                 <span
-                  className={`${
+                  className={`text-lg leading-comfy ${
                     isDarkMode ? "text-gray-300" : "text-gray-700"
                   }`}
                 >
@@ -72,7 +72,7 @@ const HeroSection: React.FC = () => {
               <div className="flex items-center space-x-3">
                 <CheckCircle className="text-green-500" size={20} />
                 <span
-                  className={`${
+                  className={`text-lg leading-comfy ${
                     isDarkMode ? "text-gray-300" : "text-gray-700"
                   }`}
                 >
@@ -82,7 +82,7 @@ const HeroSection: React.FC = () => {
               <div className="flex items-center space-x-3">
                 <CheckCircle className="text-green-500" size={20} />
                 <span
-                  className={`${
+                  className={`text-lg leading-comfy ${
                     isDarkMode ? "text-gray-300" : "text-gray-700"
                   }`}
                 >
@@ -92,7 +92,7 @@ const HeroSection: React.FC = () => {
               <div className="flex items-center space-x-3">
                 <CheckCircle className="text-green-500" size={20} />
                 <span
-                  className={`${
+                  className={`text-lg leading-comfy ${
                     isDarkMode ? "text-gray-300" : "text-gray-700"
                   }`}
                 >
@@ -117,7 +117,7 @@ const HeroSection: React.FC = () => {
                 <div className="text-center">
                   <div className="text-2xl font-bold text-blue-600">1000+</div>
                   <div
-                    className={`text-sm ${
+                    className={`text-md leading-comfy ${
                       isDarkMode ? "text-gray-300" : "text-gray-600"
                     }`}
                   >
@@ -127,7 +127,7 @@ const HeroSection: React.FC = () => {
                 <div className="text-center">
                   <div className="text-2xl font-bold text-green-600">24/7</div>
                   <div
-                    className={`text-sm ${
+                    className={`text-md leading-comfy ${
                       isDarkMode ? "text-gray-300" : "text-gray-600"
                     }`}
                   >

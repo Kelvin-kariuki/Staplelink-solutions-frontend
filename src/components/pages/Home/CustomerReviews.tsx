@@ -54,7 +54,7 @@ const CustomerReviews: React.FC = () => {
           <h2 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4">
             What Our Customers Say
           </h2>
-          <p className="text-xl text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
+          <p className="text-xl leading-comfy text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
             Real feedback from businesses that trust our solutions
           </p>
         </div>
@@ -72,10 +72,10 @@ const CustomerReviews: React.FC = () => {
                   className="w-12 h-12 rounded-full object-cover mr-4"
                 />
                 <div>
-                  <h4 className="font-semibold text-gray-900 dark:text-white">
+                  <h4 className="font-semibold leading-tightest text-gray-900 dark:text-white">
                     {review.name}
                   </h4>
-                  <p className="text-sm text-gray-500 dark:text-gray-400">
+                  <p className="text-sm leading-comfy text-gray-500 dark:text-gray-400">
                     {review.company}
                   </p>
                 </div>
@@ -92,7 +92,7 @@ const CustomerReviews: React.FC = () => {
 
               <div className="relative">
                 <Quote className="absolute -top-2 -left-2 h-8 w-8 text-gray-300 dark:text-gray-600" />
-                <p className="text-gray-700 dark:text-gray-300 pl-6 italic">
+                <p className="text-gray-700 leading-comfy dark:text-gray-300 pl-6 italic">
                   "{review.comment}"
                 </p>
               </div>

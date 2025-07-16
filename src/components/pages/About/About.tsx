@@ -72,14 +72,14 @@ const About: React.FC = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center">
             <h1
-              className={`text-4xl md:text-5xl font-bold ${
+              className={`text-4xl leading-tightest md:text-5xl font-bold ${
                 isDarkMode ? "text-white" : "text-gray-900"
               } mb-6`}
             >
               About StapleLink Solutions
             </h1>
             <p
-              className={`text-xl ${
+              className={`text-xl leading-comfy ${
                 isDarkMode ? "text-gray-300" : "text-gray-600"
               } max-w-3xl mx-auto`}
             >
@@ -112,7 +112,7 @@ const About: React.FC = () => {
                   {stat.value}
                 </div>
                 <div
-                  className={`text-sm ${
+                  className={`text-lg leading-comfy ${
                     isDarkMode ? "text-gray-400" : "text-gray-600"
                   }`}
                 >
@@ -137,7 +137,7 @@ const About: React.FC = () => {
                 Our Mission
               </h2>
               <p
-                className={`text-lg ${
+                className={`text-xl leading-comfy ${
                   isDarkMode ? "text-gray-300" : "text-gray-600"
                 } mb-6`}
               >
@@ -147,7 +147,7 @@ const About: React.FC = () => {
                 expert support.
               </p>
               <p
-                className={`text-lg ${
+                className={`text-xl leading-comfy ${
                   isDarkMode ? "text-gray-300" : "text-gray-600"
                 }`}
               >
@@ -179,7 +179,7 @@ const About: React.FC = () => {
               Our Values
             </h2>
             <p
-              className={`text-lg ${
+              className={`text-xl leading-comfy ${
                 isDarkMode ? "text-gray-400" : "text-gray-600"
               }`}
             >
@@ -204,7 +204,9 @@ const About: React.FC = () => {
                 Quality First
               </h3>
               <p
-                className={`${isDarkMode ? "text-gray-300" : "text-gray-600"}`}
+                className={`text-lg leading-comfy ${
+                  isDarkMode ? "text-gray-300" : "text-gray-600"
+                }`}
               >
                 We source only the best products from trusted brands and ensure
                 every item meets our high standards before reaching our
@@ -228,7 +230,9 @@ const About: React.FC = () => {
                 Customer Care
               </h3>
               <p
-                className={`${isDarkMode ? "text-gray-300" : "text-gray-600"}`}
+                className={`text-lg leading-comfy ${
+                  isDarkMode ? "text-gray-300" : "text-gray-600"
+                }`}
               >
                 Your success is our priority. We provide personalized support,
                 expert advice, and after-sales service to ensure your complete
@@ -252,7 +256,9 @@ const About: React.FC = () => {
                 Trust & Reliability
               </h3>
               <p
-                className={`${isDarkMode ? "text-gray-300" : "text-gray-600"}`}
+                className={`text-lg leading-comfy ${
+                  isDarkMode ? "text-gray-300" : "text-gray-600"
+                }`}
               >
                 Built on trust and reliability, we deliver on our promises with
                 transparent pricing, timely delivery, and honest business
@@ -275,7 +281,7 @@ const About: React.FC = () => {
               Meet Our Team
             </h2>
             <p
-              className={`text-lg ${
+              className={`text-xl leading-comfy ${
                 isDarkMode ? "text-gray-400" : "text-gray-600"
               }`}
             >
@@ -299,17 +305,17 @@ const About: React.FC = () => {
                   className="w-24 h-24 rounded-full mx-auto mb-4"
                 />
                 <h3
-                  className={`text-xl font-semibold ${
+                  className={`text-xl leading-tightest font-semibold ${
                     isDarkMode ? "text-white" : "text-gray-900"
                   } mb-2`}
                 >
                   {member.name}
                 </h3>
-                <p className={`text-blue-600 font-medium mb-4`}>
+                <p className={`text-blue-600 leading-comfy font-medium mb-4`}>
                   {member.role}
                 </p>
                 <p
-                  className={`${
+                  className={`text-lg leading-comfy ${
                     isDarkMode ? "text-gray-300" : "text-gray-600"
                   }`}
                 >
@@ -333,7 +339,7 @@ const About: React.FC = () => {
               Our Locations
             </h2>
             <p
-              className={`text-lg ${
+              className={`text-xl leading-comfy ${
                 isDarkMode ? "text-gray-400" : "text-gray-600"
               }`}
             >
@@ -362,13 +368,13 @@ const About: React.FC = () => {
                   </h3>
                 </div>
                 <p
-                  className={`${
+                  className={`text-lg leading-comfy${
                     isDarkMode ? "text-gray-300" : "text-gray-600"
                   } mb-2`}
                 >
                   {branch.address}
                 </p>
-                <p className={`text-blue-600 font-medium`}>{branch.phone}</p>
+                <p className={`text-md text-blue-600 font-medium`}>{branch.phone}</p>
               </div>
             ))}
           </div>

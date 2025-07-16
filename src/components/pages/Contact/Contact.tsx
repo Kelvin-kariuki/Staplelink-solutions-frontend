@@ -20,14 +20,14 @@ const Contact: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12">
           <h1
-            className={`text-4xl font-bold ${
+            className={`text-4xl leading-tightest font-bold ${
               isDarkMode ? "text-white" : "text-gray-900"
             } mb-4`}
           >
             Contact Us
           </h1>
           <p
-            className={`text-lg ${
+            className={`text-xl leading-comfy ${
               isDarkMode ? "text-gray-400" : "text-gray-600"
             }`}
           >
