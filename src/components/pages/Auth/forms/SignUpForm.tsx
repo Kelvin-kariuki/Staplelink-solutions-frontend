@@ -59,10 +59,10 @@ const SignUpForm: React.FC<SignUpFormProps> = ({ onSubmit, isLoading }) => {
     <div className="w-full max-w-md px-4 sm:px-6 lg:px-8">
       <Card>
         <CardHeader className="text-center">
-          <CardTitle className="text-3xl leading-tightest font-bold text-gray-900">
+          <CardTitle className="text-3xl leading-tightest font-bold text-gray-900 dark:text-white">
             Welcome to StapleLink Solutions
           </CardTitle>
-          <CardDescription className="text-md leading-comfy text-gray-600">
+          <CardDescription className="text-md leading-comfy text-gray-600 dark:text-gray-400">
             Create your account to get started
           </CardDescription>
         </CardHeader>
@@ -181,7 +181,7 @@ const SignUpForm: React.FC<SignUpFormProps> = ({ onSubmit, isLoading }) => {
               </Button>
 
               {/* Terms and Privacy */}
-              <p className="text-base leading-comfy text-gray-500 text-center">
+              <p className="text-base leading-comfy text-gray-500 text-center dark:text-gray-400">
                 By signing up, you agree to our{" "}
                 <Link to="#" className="text-blue-600 hover:text-blue-500">
                   Terms of Service
@@ -195,7 +195,7 @@ const SignUpForm: React.FC<SignUpFormProps> = ({ onSubmit, isLoading }) => {
           </Form>
           {/* Sign in Link */}
           <div className="mt-6 text-center">
-            <p className="text-base text-gray-600">Already have an account? </p>
+            <p className="text-base text-gray-600 dark:text-gray-400">Already have an account? </p>
             <Link
               to={ROUTES.SIGN_IN}
               className="text-blue-600 text-lg leading-comfy hover:text-blue-500 font-medium transition-colors"

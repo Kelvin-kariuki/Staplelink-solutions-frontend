@@ -52,10 +52,10 @@ const SignInForm: React.FC<SignInFormProps> = ({ onSubmit, isLoading }) => {
     <div className="w-full max-w-md px-4 sm:px-6 lg:px-8">
       <Card>
         <CardHeader className="text-center">
-          <CardTitle className="text-3xl leading-tightest font-bold text-gray-900">
+          <CardTitle className="text-3xl leading-tightest font-bold text-gray-900 dark:text-white">
             Welcome to StapleLink Solutions
           </CardTitle>
-          <CardDescription className="text-md leading-comfy text-gray-600">
+          <CardDescription className="text-md leading-comfy text-gray-600 dark:text-gray-400">
             Sign in to your account to continue
           </CardDescription>
         </CardHeader>
@@ -143,7 +143,7 @@ const SignInForm: React.FC<SignInFormProps> = ({ onSubmit, isLoading }) => {
           </Form>
           {/* Sign Up Link */}
           <div className="mt-6 text-center">
-            <p className="text-base leading-comfy text-gray-600">
+            <p className="text-base leading-comfy text-gray-600 dark:text-gray-400">
               Don't have an account?{" "}
             </p>
             <Link

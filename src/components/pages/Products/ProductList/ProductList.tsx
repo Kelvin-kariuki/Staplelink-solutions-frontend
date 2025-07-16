@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Plus } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import { useTheme } from "@/components/contexts/ThemeContext";
 import { useAuth } from "@/components/contexts/AuthContext";
 import { mockProducts } from "@/components/data/mockProducts";
@@ -8,10 +9,12 @@ import { Button } from "@/components/ui/button";
 import ProductSearchFilter from "./ProductSearchFilter";
 import ProductCategoryFilter from "./ProductCategoryFilter";
 import ProductSortFilter from "./ProductSortFilter";
+import { ROUTES } from "@/components/routes/routeConstants";
 
 const ProductList: React.FC = () => {
   const { isDarkMode } = useTheme();
   const { isAdmin } = useAuth();
+  const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [sortBy, setSortBy] = useState("name");
@@ -49,6 +52,10 @@ const ProductList: React.FC = () => {
   const handleDelete = (productId: string) => {
     // Handle product delete
     console.log("Delete product:", productId);
+  };
+
+  const handleViewProduct = (productId: string) => {
+    navigate(`${ROUTES.PRODUCT_DETAIL}?id=${productId}`);
   };
 
   return (
@@ -96,12 +103,13 @@ const ProductList: React.FC = () => {
         </div>
 
         {/* Products Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredProducts.map((product) => (
             <ProductCard
               key={product.id}
               product={product}
               showAdminControls={isAdmin}
+              onViewProduct={() => handleViewProduct(product.id)}
               onEdit={handleEdit}
               onDelete={handleDelete}
             />

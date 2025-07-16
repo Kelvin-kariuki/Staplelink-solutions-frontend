@@ -55,10 +55,10 @@ const ValidateTokenForm: React.FC<ValidateTokenFormProps> = ({
     <div className="w-full max-w-md px-4 sm:px-6 lg:px-8">
       <Card>
         <CardHeader className="text-center">
-          <CardTitle className="text-3xl leading-tightest font-bold text-gray-900">
+          <CardTitle className="text-3xl leading-tightest font-bold text-gray-900 dark:text-white">
             Verify Token
           </CardTitle>
-          <CardDescription className="text-md leading-comfy text-gray-600">
+          <CardDescription className="text-md leading-comfy text-gray-600 dark:text-gray-400">
             Enter the verification token sent to your email
           </CardDescription>
         </CardHeader>
@@ -100,7 +100,7 @@ const ValidateTokenForm: React.FC<ValidateTokenFormProps> = ({
           </Form>
           {/* Resend Token Link */}
           <div className="mt-6 text-center">
-            <p className="text-base leading-comfy text-gray-600">Didn't receive the token? </p>
+            <p className="text-base leading-comfy text-gray-600 dark:text-gray-400">Didn't receive the token? </p>
             <Link
               to={ROUTES.FORGOT_PASSWORD}
               className="text-blue-600 text-md leading-comfy hover:text-blue-500 font-medium transition-colors"

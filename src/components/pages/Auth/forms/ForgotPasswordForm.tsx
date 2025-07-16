@@ -55,10 +55,10 @@ const ForgotPasswordForm: React.FC<ForgotPasswordFormProps> = ({
     <div className="w-full max-w-md px-4 sm:px-6 lg:px-8">
       <Card>
         <CardHeader className="text-center">
-          <CardTitle className="text-3xl leading-tightest font-bold text-gray-900">
+          <CardTitle className="text-3xl leading-tightest font-bold text-gray-900 dark:text-white">
             Forgot Password
           </CardTitle>
-          <CardDescription className="text-md leading-comfy text-gray-600">
+          <CardDescription className="text-md leading-comfy text-gray-600 dark:text-gray-400">
             Enter your email address and we'll send you a link to reset your
             password.
           </CardDescription>
@@ -102,7 +102,7 @@ const ForgotPasswordForm: React.FC<ForgotPasswordFormProps> = ({
           </Form>
           {/* Sign in Link */}
           <div className="mt-6 text-center">
-            <p className="text-base text-gray-600">Remember your password? </p>
+            <p className="text-base text-gray-600 dark:text-gray-400">Remember your password? </p>
             <Link
               to={ROUTES.SIGN_IN}
               className="text-blue-600 text-lg leading-comfy hover:text-blue-500 font-medium transition-colors"

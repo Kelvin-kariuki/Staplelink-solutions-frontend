@@ -17,6 +17,9 @@ import ProtectedRoute from "./ProtectedRoute";
 import NotFound from "../pages/NotFound";
 import ProductList from "../pages/Products/ProductList";
 import CartPage from "../pages/Cart";
+import ProductDetail from "../pages/Products/ProductDetails";
+import OrderList from "../pages/Orders/OrderList";
+import OrderDetails from "../pages/Orders/OrderDetails";
 
 const AppRoutes: React.FC = () => {
   const isAuthenticated = false;
@@ -26,6 +29,7 @@ const AppRoutes: React.FC = () => {
       {/* Public Routes */}
       <Route path={ROUTES.HOME} element={<Home />} />
       <Route path={ROUTES.PRODUCTS_LIST} element={<ProductList />} />
+      <Route path={ROUTES.PRODUCT_DETAIL} element={<ProductDetail />} />
       <Route path={ROUTES.ABOUT} element={<About />} />
       <Route path={ROUTES.CONTACT} element={<Contact />} />
       <Route path={ROUTES.CART} element={<CartPage />} />
@@ -77,14 +81,15 @@ const AppRoutes: React.FC = () => {
         path={ROUTES.ORDERS_LIST}
         element={
           <ProtectedRoute isAuthenticated={isAuthenticated}>
-            <div className="min-h-screen bg-gray-50">
-              <div className="container mx-auto px-4 py-8">
-                <h1 className="text-4xl font-bold text-blue-600">
-                  Your Orders
-                </h1>
-                <p className="text-lg text-gray-700 mt-4">Make an order</p>
-              </div>
-            </div>
+            <OrderList />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path={ROUTES.ORDER_DETAIL}
+        element={
+          <ProtectedRoute isAuthenticated={isAuthenticated}>
+            <OrderDetails />
           </ProtectedRoute>
         }
       />

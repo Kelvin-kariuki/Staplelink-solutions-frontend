@@ -10,12 +10,14 @@ import { Button } from "@/components/ui/button";
 interface ProductCardProps {
   product: Product;
   showAdminControls?: boolean;
+  onViewProduct?: (productId: string) => void;
   onEdit?: (product: Product) => void;
   onDelete: (productId: string) => void;
 }
 
 const ProductCard: React.FC<ProductCardProps> = ({
   product,
+  onViewProduct,
   showAdminControls = false,
 }) => {
   const { addToCart } = useCart();
@@ -53,22 +55,44 @@ const ProductCard: React.FC<ProductCardProps> = ({
           className="w-full h-48 object-cover"
         />
         <div className="absolute top-2 right-2">
-          <span
-            className={`px-2 py-1 text-xs font-semibold rounded-full ${
-              product.inStock
-                ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-                : "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
-            }`}
-          >
-            {product.inStock ? "In Stock" : "Out of Stock"}
-          </span>
+          {product.inStock ? (
+            <span className="bg-green-500 text-white px-2 py-1 rounded-md text-sm font-medium">
+              In Stock
+            </span>
+          ) : (
+            <span className="bg-red-500 text-white px-2 py-1 rounded-md text-sm font-medium">
+              Out of Stock
+            </span>
+          )}
         </div>
       </div>
 
-      <div className="p-6">
-        <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2 line-clamp-2">
-          {product.name}
-        </h3>
+      <div className="p-4">
+        <div className="flex items-start justify-between mb-2">
+          <h3
+            className={`text-lg leading-tightest font-semibold ${
+              isDarkMode ? "text-white" : "text-gray-900"
+            } line-clamp-2`}
+          >
+            {product.name}
+          </h3>
+        </div>
+        <p
+          className={`text-md leading-comfy ${
+            isDarkMode ? "text-gray-400" : "text-gray-600"
+          } mb-2`}
+        >
+          {product.category}
+        </p>
+
+        <p
+          className={`text-md leading-comfy ${
+            isDarkMode ? "text-gray-300" : "text-gray-700"
+          } mb-3 line-clamp-2`}
+        >
+          {/*  since description is long, once connected with AP, we will make this part subject */}
+          {product.description}
+        </p>
 
         <div className="flex items-center mb-2">
           <div className="flex items-center">
@@ -94,21 +118,18 @@ const ProductCard: React.FC<ProductCardProps> = ({
         </div>
 
         <div className="flex items-center justify-between mb-4">
-          <span className="text-2xl font-bold text-gray-900 dark:text-white">
+          <span className="text-2xl font-bold text-blue-600">
             KSh {product.price.toLocaleString()}
-          </span>
-          <span className="text-sm text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded">
-            {product.category}
           </span>
         </div>
 
-        <div className="flex flex-col sm:flex-row gap-2">
+        <div className="flex space-x-2">
           <Button
             onClick={handleAddToCart}
             disabled={!product.inStock}
-            className={`w-full sm:flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors duration-200 ${
+            className={`flex-1 flex items-center justify-center space-x-2 py-2 px-3 rounded-md text-md leading-comfy transition-colors ${
               product.inStock
-                ? "bg-blue-600 text-white hover:bg-blue-700"
+                ? "bg-blue-600 hover:bg-blue-700 text-white"
                 : "bg-gray-300 text-gray-500 cursor-not-allowed"
             }`}
           >
@@ -116,32 +137,37 @@ const ProductCard: React.FC<ProductCardProps> = ({
             Add to Cart
           </Button>
 
-          <div className="flex gap-2">
-            <Button
-              variant="ghost"
-              className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors duration-200"
-            >
-              <Eye className="h-4 w-4" />
-              View
-            </Button>
+          <Button
+            onClick={() => onViewProduct?.(product.id)}
+            variant="ghost"
+            className={`flex-1 flex items-center justify-center space-x-2 py-2 px-3 rounded-md text-md leading-comfy transition-colors ${
+              isDarkMode
+                ? "bg-gray-700 text-gray-300 hover:bg-gray-600"
+                : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+            }`}
+          >
+            <Eye className="h-4 w-4" />
+            View
+          </Button>
+        </div>
 
-            {showAdminControls && user?.role === "admin" && (
-              <>
-                <Button
-                  onClick={handleUpdate}
-                  className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors duration-200"
-                >
-                  <Edit className="h-4 w-4" />
-                </Button>
-                <Button
-                  onClick={handleDelete}
-                  className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 border border-red-300 text-red-600 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors duration-200"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </Button>
-              </>
-            )}
-          </div>
+        <div className="flex space-x-2 mt-3">
+          {showAdminControls && user?.role === "admin" && (
+            <>
+              <Button
+                onClick={handleUpdate}
+                className="flex-1 text-md leading-comfy sm:flex-none flex items-center justify-center gap-2 px-4 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors duration-200"
+              >
+                <Edit className="h-4 w-4" />
+              </Button>
+              <Button
+                onClick={handleDelete}
+                className="flex-1 text-md leading-comfy sm:flex-none flex items-center justify-center gap-2 px-4 py-2 border border-red-300 text-red-600 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors duration-200"
+              >
+                <Trash2 className="h-4 w-4" />
+              </Button>
+            </>
+          )}
         </div>
       </div>
     </div>
