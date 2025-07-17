@@ -9,13 +9,14 @@ import {
   Truck,
 } from "lucide-react";
 import { useTheme } from "@/components/contexts/ThemeContext";
-import { useAuth } from "@/components/contexts/AuthContext";
-
-// N/B: Remember to switch this buttons to Shadcn@ Latest UI Buttons
+// import { useAuth } from "@/components/contexts/AuthContext";
+import { ROUTES } from "@/components/routes/routeConstants";
+import { useNavigate } from "react-router-dom";
 
 const OrderList: React.FC = () => {
   const { isDarkMode } = useTheme();
-  const { user } = useAuth();
+  const navigate = useNavigate();
+  // const { user } = useAuth();
 
   // Mock orders data
   const orders = [
@@ -53,32 +54,25 @@ const OrderList: React.FC = () => {
     },
   ];
 
-  if (!user) {
-    return (
-      <div
-        className={`min-h-screen ${
-          isDarkMode ? "bg-gray-900" : "bg-gray-50"
-        } py-8`}
-      >
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center py-12">
-            <Package
-              className={`mx-auto h-16 w-16 ${
-                isDarkMode ? "text-gray-400" : "text-gray-400"
-              } mb-4`}
-            />
-            <p
-              className={`text-lg ${
-                isDarkMode ? "text-gray-400" : "text-gray-600"
-              } mb-4`}
-            >
-              Please sign in to view your orders
-            </p>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  const handleViewOrder = (orderId: string) => {
+    console.log(orderId, "Order-Id");
+    navigate(`${ROUTES.ORDERS_LIST}/${orderId}`);
+  };
+
+  // if (!user) {
+  //   return (
+  //     <div className={`min-h-screen ${isDarkMode ? 'bg-gray-900' : 'bg-gray-50'} py-8`}>
+  //       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+  //         <div className="text-center py-12">
+  //           <Package className={`mx-auto h-16 w-16 ${isDarkMode ? 'text-gray-400' : 'text-gray-400'} mb-4`} />
+  //           <p className={`text-lg ${isDarkMode ? 'text-gray-400' : 'text-gray-600'} mb-4`}>
+  //             Please sign in to view your orders
+  //           </p>
+  //         </div>
+  //       </div>
+  //     </div>
+  //   );
+  // }
 
   const getStatusIcon = (status: string) => {
     switch (status) {
@@ -114,7 +108,7 @@ const OrderList: React.FC = () => {
     >
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <h1
-          className={`text-3xl font-bold ${
+          className={`text-3xl leading-tightest font-bold ${
             isDarkMode ? "text-white" : "text-gray-900"
           } mb-8`}
         >
@@ -129,14 +123,14 @@ const OrderList: React.FC = () => {
               } mb-4`}
             />
             <p
-              className={`text-lg ${
+              className={`text-lg leading-comfy ${
                 isDarkMode ? "text-gray-400" : "text-gray-600"
               } mb-4`}
             >
               No orders found
             </p>
             <p
-              className={`text-sm ${
+              className={`text-md leading-comfy ${
                 isDarkMode ? "text-gray-500" : "text-gray-500"
               }`}
             >
@@ -158,7 +152,7 @@ const OrderList: React.FC = () => {
                   <div className="flex justify-between items-start mb-4">
                     <div>
                       <h2
-                        className={`text-xl font-semibold ${
+                        className={`text-xl font-bold ${
                           isDarkMode ? "text-white" : "text-gray-900"
                         }`}
                       >
@@ -167,13 +161,13 @@ const OrderList: React.FC = () => {
                       <div className="flex items-center mt-2 space-x-4">
                         <div className="flex items-center">
                           <Calendar
-                            className={`${
+                            className={`text-md ${
                               isDarkMode ? "text-gray-400" : "text-gray-500"
                             } mr-1`}
                             size={16}
                           />
                           <span
-                            className={`text-sm ${
+                            className={`text-md ${
                               isDarkMode ? "text-gray-400" : "text-gray-500"
                             }`}
                           >
@@ -186,7 +180,9 @@ const OrderList: React.FC = () => {
                           )}`}
                         >
                           {getStatusIcon(order.status)}
-                          <span className="ml-1">{order.status}</span>
+                          <span className="ml-1 text-md leading-comfy">
+                            {order.status}
+                          </span>
                         </div>
                       </div>
                     </div>
@@ -199,7 +195,7 @@ const OrderList: React.FC = () => {
 
                   <div className="border-t pt-4">
                     <h3
-                      className={`text-lg font-medium ${
+                      className={`text-xl leading-comfy font-semibold ${
                         isDarkMode ? "text-white" : "text-gray-900"
                       } mb-3`}
                     >
@@ -213,14 +209,14 @@ const OrderList: React.FC = () => {
                         >
                           <div>
                             <p
-                              className={`${
+                              className={`text-lg leading-comfy ${
                                 isDarkMode ? "text-gray-300" : "text-gray-700"
                               }`}
                             >
                               {item.name}
                             </p>
                             <p
-                              className={`text-sm ${
+                              className={`text-md leading-comfy ${
                                 isDarkMode ? "text-gray-400" : "text-gray-500"
                               }`}
                             >
@@ -228,7 +224,7 @@ const OrderList: React.FC = () => {
                             </p>
                           </div>
                           <p
-                            className={`font-medium ${
+                            className={`text-md font-semibold ${
                               isDarkMode ? "text-white" : "text-gray-900"
                             }`}
                           >
@@ -250,14 +246,14 @@ const OrderList: React.FC = () => {
                         />
                         <div>
                           <h4
-                            className={`text-sm font-medium ${
+                            className={`text-md font-semibold ${
                               isDarkMode ? "text-white" : "text-gray-900"
                             }`}
                           >
                             Delivery Address
                           </h4>
                           <p
-                            className={`text-sm ${
+                            className={`text-md ${
                               isDarkMode ? "text-gray-400" : "text-gray-500"
                             }`}
                           >
@@ -275,14 +271,14 @@ const OrderList: React.FC = () => {
                         />
                         <div>
                           <h4
-                            className={`text-sm font-medium ${
+                            className={`text-md font-semibold ${
                               isDarkMode ? "text-white" : "text-gray-900"
                             }`}
                           >
                             Payment Method
                           </h4>
                           <p
-                            className={`text-sm ${
+                            className={`text-md ${
                               isDarkMode ? "text-gray-400" : "text-gray-500"
                             }`}
                           >
@@ -296,7 +292,7 @@ const OrderList: React.FC = () => {
                   <div className="flex justify-between items-center mt-6 pt-4 border-t">
                     <div className="flex space-x-2">
                       <button
-                        className={`px-4 py-2 text-sm rounded-md border transition-colors ${
+                        className={`px-4 py-2 text-md rounded-md border transition-colors ${
                           isDarkMode
                             ? "border-gray-600 text-gray-300 hover:bg-gray-700"
                             : "border-gray-300 text-gray-700 hover:bg-gray-50"
@@ -305,18 +301,19 @@ const OrderList: React.FC = () => {
                         Track Order
                       </button>
                       <button
-                        className={`px-4 py-2 text-sm rounded-md border transition-colors ${
+                        className={`px-4 py-2 text-md rounded-md border transition-colors ${
                           isDarkMode
                             ? "border-gray-600 text-gray-300 hover:bg-gray-700"
                             : "border-gray-300 text-gray-700 hover:bg-gray-50"
                         }`}
+                        onClick={() => handleViewOrder(order.id)}
                       >
                         View Details
                       </button>
                     </div>
 
                     {order.status === "Delivered" && (
-                      <button className="px-4 py-2 text-sm bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors">
+                      <button className="px-4 py-2 text-md font-semibold bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors">
                         Reorder
                       </button>
                     )}

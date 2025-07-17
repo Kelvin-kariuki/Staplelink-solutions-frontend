@@ -1,9 +1,9 @@
 export const ROUTES = {
   HOME: "/",
   PRODUCTS_LIST: "/products-list",
-  PRODUCT_DETAIL: "/products-list/:id",
+  PRODUCT_DETAIL: "/products-list/:productId",
   ORDERS_LIST: "/orders-list",
-  ORDER_DETAIL: "/orders-lis/:id",
+  ORDER_DETAIL: "/orders-list/:orderId",
   ABOUT: "/about",
   CONTACT: "/contact",
   CART: "/cart",

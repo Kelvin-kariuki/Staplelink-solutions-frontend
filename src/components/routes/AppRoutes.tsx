@@ -13,7 +13,7 @@ import {
   SignUp,
   ValidateToken,
 } from "../pages/Auth";
-import ProtectedRoute from "./ProtectedRoute";
+// import ProtectedRoute from "./ProtectedRoute";
 import NotFound from "../pages/NotFound";
 import ProductList from "../pages/Products/ProductList";
 import CartPage from "../pages/Cart";
@@ -22,7 +22,7 @@ import OrderList from "../pages/Orders/OrderList";
 import OrderDetails from "../pages/Orders/OrderDetails";
 
 const AppRoutes: React.FC = () => {
-  const isAuthenticated = false;
+  const isAuthenticated = true;
 
   return (
     <Routes>
@@ -30,6 +30,8 @@ const AppRoutes: React.FC = () => {
       <Route path={ROUTES.HOME} element={<Home />} />
       <Route path={ROUTES.PRODUCTS_LIST} element={<ProductList />} />
       <Route path={ROUTES.PRODUCT_DETAIL} element={<ProductDetail />} />
+      <Route path={ROUTES.ORDERS_LIST} element={<OrderList />} />
+      <Route path={ROUTES.ORDER_DETAIL} element={<OrderDetails />} />
       <Route path={ROUTES.ABOUT} element={<About />} />
       <Route path={ROUTES.CONTACT} element={<Contact />} />
       <Route path={ROUTES.CART} element={<CartPage />} />
@@ -77,7 +79,7 @@ const AppRoutes: React.FC = () => {
       />
 
       {/* Protected Routes - only accesible when authenticated */}
-      <Route
+      {/* <Route
         path={ROUTES.ORDERS_LIST}
         element={
           <ProtectedRoute isAuthenticated={isAuthenticated}>
@@ -92,7 +94,7 @@ const AppRoutes: React.FC = () => {
             <OrderDetails />
           </ProtectedRoute>
         }
-      />
+      /> */}
 
       {/* Redirect /auth to /auth/signin */}
       <Route

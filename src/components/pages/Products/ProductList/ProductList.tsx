@@ -55,7 +55,7 @@ const ProductList: React.FC = () => {
   };
 
   const handleViewProduct = (productId: string) => {
-    navigate(`${ROUTES.PRODUCT_DETAIL}?id=${productId}`);
+    navigate(`${ROUTES.PRODUCTS_LIST}/${productId}`);
   };
 
   return (

@@ -3,7 +3,7 @@ import { ArrowLeft } from "lucide-react";
 import { useTheme } from "@/components/contexts/ThemeContext";
 import { useCart } from "@/components/contexts/CartContext";
 import { useAuth } from "@/components/contexts/AuthContext";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { ROUTES } from "@/components/routes/routeConstants";
 import { ProductTabs } from "./ProductTabs";
 import { ServiceInfo } from "./ServiceInfo";
@@ -14,17 +14,15 @@ import { ProductHeader } from "./ProductHeader";
 import { ProductImageGallery } from "./ProductImageGallery";
 import { useProductDetails } from "@/components/hooks/useProductDetails";
 
-interface ProductDetailsProps {
-  productId: string;
-}
 
-const ProductDetails: React.FC<ProductDetailsProps> = ({
-  productId: propProductId,
+const ProductDetails: React.FC = ({
 }) => {
   const { isDarkMode } = useTheme();
   const { addToCart } = useCart();
   const { isAdmin } = useAuth();
   const navigate = useNavigate();
+
+  const { productId } = useParams<{ productId: string }>();
 
   const {
     product,
@@ -35,7 +33,7 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
     setActiveTab,
     incrementQuantity,
     decrementQuantity,
-  } = useProductDetails(propProductId);
+  } = useProductDetails(productId);
 
   if (!product) {
     return (
