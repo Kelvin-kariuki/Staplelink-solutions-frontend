@@ -1,16 +1,38 @@
 import React, { useState } from "react";
 import { Minus, Plus, Trash2, ShoppingBag } from "lucide-react";
-import { useCart } from "@/components/contexts/CartContext";
 import CheckoutModal from "@/components/ui/CheckoutModal";
 import { Link } from "react-router-dom";
 import { ROUTES } from "@/components/routes/routeConstants";
+import { useAppDispatch, useAppSelector } from "@/components/store/hooks";
+import {
+  decrement,
+  increment,
+  removeFromCart,
+} from "@/components/store/slices/cartSlice";
+import {
+  selectCartItemCount,
+  selectCartItems,
+  selectCartTotal,
+} from "@/components/store/selectors/cartSelectors";
 
 const CartPage: React.FC = () => {
-  const { items, total, updateQuantity, removeFromCart } = useCart();
   const [showCheckout, setShowCheckout] = useState(false);
+  const dispatch = useAppDispatch();
 
-  const handleQuantityChange = (id: string, newQuantity: number) => {
-    updateQuantity(id, newQuantity);
+  const cartItems = useAppSelector(selectCartItems);
+  const cartTotal = useAppSelector(selectCartTotal);
+  const itemCount = useAppSelector(selectCartItemCount);
+
+  const handleIncreaseQuantity = (id: string) => {
+    dispatch(increment(id));
+  };
+
+  const handleDecreaseQuantity = (id: string) => {
+    dispatch(decrement(id));
+  };
+
+  const handleDeleteFromCart = (id: string) => {
+    dispatch(removeFromCart(id));
   };
 
   const handleCheckoutComplete = () => {
@@ -18,7 +40,7 @@ const CartPage: React.FC = () => {
     alert("Order placed successfully!");
   };
 
-  if (items.length === 0) {
+  if (cartItems.length === 0) {
     return (
       <div className="min-h-screen bg-white dark:bg-gray-900 py-4 sm:py-8">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -55,7 +77,7 @@ const CartPage: React.FC = () => {
         <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm">
           {/* Cart Items */}
           <div className="divide-y divide-gray-200 dark:divide-gray-700">
-            {items.map((item) => (
+            {cartItems.map((item) => (
               <div key={item.id} className="p-4 sm:p-6">
                 {/* Mobile Layout */}
                 <div className="block sm:hidden">
@@ -74,8 +96,8 @@ const CartPage: React.FC = () => {
                       </p>
                     </div>
                     <button
-                      onClick={() => removeFromCart(item.id)}
-                      className="p-2 text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300 flex-shrink-0"
+                      onClick={() => handleDeleteFromCart(item.id)}
+                      className="p-2 cursor-pointer text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300 flex-shrink-0"
                     >
                       <Trash2 className="w-5 h-5" />
                     </button>
@@ -83,10 +105,8 @@ const CartPage: React.FC = () => {
                   <div className="flex items-center justify-between">
                     <div className="flex items-center space-x-3">
                       <button
-                        onClick={() =>
-                          handleQuantityChange(item.id, item.quantity - 1)
-                        }
-                        className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700"
+                        onClick={() => handleDecreaseQuantity(item.id)}
+                        className="p-2 cursor-pointer rounded-full hover:bg-gray-100 dark:hover:bg-gray-700"
                       >
                         <Minus className="w-4 h-4" />
                       </button>
@@ -94,10 +114,8 @@ const CartPage: React.FC = () => {
                         {item.quantity}
                       </span>
                       <button
-                        onClick={() =>
-                          handleQuantityChange(item.id, item.quantity + 1)
-                        }
-                        className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700"
+                        onClick={() => handleIncreaseQuantity(item.id)}
+                        className="p-2 cursor-pointer rounded-full hover:bg-gray-100 dark:hover:bg-gray-700"
                       >
                         <Plus className="w-4 h-4" />
                       </button>
@@ -127,10 +145,8 @@ const CartPage: React.FC = () => {
                   </div>
                   <div className="flex items-center space-x-3">
                     <button
-                      onClick={() =>
-                        handleQuantityChange(item.id, item.quantity - 1)
-                      }
-                      className="p-1 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700"
+                      onClick={() => handleDecreaseQuantity(item.id)}
+                      className="p-1 cursor-pointer rounded-full hover:bg-gray-100 dark:hover:bg-gray-700"
                     >
                       <Minus className="w-4 h-4" />
                     </button>
@@ -138,10 +154,8 @@ const CartPage: React.FC = () => {
                       {item.quantity}
                     </span>
                     <button
-                      onClick={() =>
-                        handleQuantityChange(item.id, item.quantity + 1)
-                      }
-                      className="p-1 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700"
+                      onClick={() => handleIncreaseQuantity(item.id)}
+                      className="p-1 cursor-pointer rounded-full hover:bg-gray-100 dark:hover:bg-gray-700"
                     >
                       <Plus className="w-4 h-4" />
                     </button>
@@ -152,8 +166,8 @@ const CartPage: React.FC = () => {
                     </p>
                   </div>
                   <button
-                    onClick={() => removeFromCart(item.id)}
-                    className="p-2 text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300"
+                    onClick={() => handleDeleteFromCart(item.id)}
+                    className="p-2 cursor-pointer text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300"
                   >
                     <Trash2 className="w-5 h-5" />
                   </button>
@@ -169,10 +183,10 @@ const CartPage: React.FC = () => {
               <div className="mb-4">
                 <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">
                   Total Items:{" "}
-                  {items.reduce((sum, item) => sum + item.quantity, 0)}
+                  {cartItems.reduce((sum, item) => sum + item.quantity, 0)}
                 </p>
                 <p className="text-xl font-bold text-gray-900 dark:text-white">
-                  Total: KSh {total.toLocaleString()}
+                  Total: KSh {cartTotal.toLocaleString()}
                 </p>
               </div>
               <div className="space-y-3">
@@ -196,10 +210,10 @@ const CartPage: React.FC = () => {
               <div>
                 <p className="text-gray-600 dark:text-gray-400">
                   Total Items:{" "}
-                  {items.reduce((sum, item) => sum + item.quantity, 0)}
+                  {cartItems.reduce((sum, item) => sum + item.quantity, 0)}
                 </p>
                 <p className="text-2xl font-bold text-gray-900 dark:text-white">
-                  Total: KSh {total.toLocaleString()}
+                  Total: KSh {cartTotal.toLocaleString()}
                 </p>
               </div>
               <div className="flex space-x-4">
@@ -224,8 +238,8 @@ const CartPage: React.FC = () => {
         <CheckoutModal
           isOpen={showCheckout}
           onClose={() => setShowCheckout(false)}
-          cartItems={items}
-          total={total}
+          cartItems={cartItems}
+          total={itemCount}
           onCheckoutComplete={handleCheckoutComplete}
         />
       </div>

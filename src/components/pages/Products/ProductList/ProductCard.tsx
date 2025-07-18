@@ -1,11 +1,14 @@
 import React from "react";
 import { Star, ShoppingCart, Eye, Edit, Trash2 } from "lucide-react";
-import { useCart } from "@/components/contexts/CartContext";
 import { useAuth } from "@/components/contexts/AuthContext";
 import type { Product } from "../types";
-import { useToast } from "@/components/ui/Toaster";
 import { useTheme } from "@/components/contexts/ThemeContext";
 import { Button } from "@/components/ui/button";
+import { useAppDispatch } from "@/components/store/hooks";
+import { addToCart, setError } from "@/components/store/slices/cartSlice";
+import type { CartItem } from "../../Cart/cart.types";
+import { ROUTES } from "@/components/routes/routeConstants";
+import { useNavigate } from "react-router-dom";
 
 interface ProductCardProps {
   product: Product;
@@ -17,29 +20,45 @@ interface ProductCardProps {
 
 const ProductCard: React.FC<ProductCardProps> = ({
   product,
-  onViewProduct,
   showAdminControls = false,
 }) => {
-  const { addToCart } = useCart();
+  const dispatch = useAppDispatch();
+  const navigate = useNavigate();
   const { isDarkMode } = useTheme();
-  const addToast = (type: string, message: string) => useToast(type, message);
   const { user } = useAuth();
 
-  const handleAddToCart = () => {
+  const handleAddToCart = (product: Product) => {
     if (!product.inStock) {
-      addToast("error", "Product is out of stock");
+      console.log("error", "Product is out of stock");
       return;
     }
-    addToCart(product);
-    addToast("success", "Product added to cart");
+    const cartItem: CartItem = {
+      id: product.id,
+      name: product.name,
+      price: product.price,
+      image: product.image,
+      quantity: 1,
+    };
+    try {
+      dispatch(addToCart(cartItem));
+      // You can add toast notification here
+      console.log("success", "Product added to cart");
+    } catch (error) {
+      dispatch(setError("Failed to add item to cart"));
+      console.error("Error adding to cart:", error);
+    }
   };
 
   const handleUpdate = () => {
-    addToast("info", "Product update feature coming soon");
+    console.log("info", "Product update feature coming soon");
   };
 
   const handleDelete = () => {
-    addToast("info", "Product delete feature coming soon");
+    console.log("info", "Product delete feature coming soon");
+  };
+
+  const handleViewProduct = (productId: string) => {
+    navigate(`${ROUTES.PRODUCTS_LIST}/${productId}`);
   };
 
   return (
@@ -125,7 +144,7 @@ const ProductCard: React.FC<ProductCardProps> = ({
 
         <div className="flex space-x-2">
           <Button
-            onClick={handleAddToCart}
+            onClick={() => handleAddToCart(product)}
             disabled={!product.inStock}
             className={`flex-1 flex items-center justify-center space-x-2 py-2 px-3 rounded-md text-md leading-comfy transition-colors ${
               product.inStock
@@ -138,7 +157,7 @@ const ProductCard: React.FC<ProductCardProps> = ({
           </Button>
 
           <Button
-            onClick={() => onViewProduct?.(product.id)}
+            onClick={() => handleViewProduct(product.id)}
             variant="ghost"
             className={`flex-1 flex items-center justify-center space-x-2 py-2 px-3 rounded-md text-md leading-comfy transition-colors ${
               isDarkMode

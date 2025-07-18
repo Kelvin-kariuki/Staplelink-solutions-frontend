@@ -2,6 +2,8 @@ import React from "react";
 import { ShoppingCart } from "lucide-react";
 import { Link } from "react-router-dom";
 import { ROUTES } from "@/components/routes/routeConstants";
+import { useAppSelector } from "@/components/store/hooks";
+import { selectCartItems } from "@/components/store/selectors/cartSelectors";
 
 interface MobileViewProps {
   isOpen: boolean;
@@ -16,7 +18,7 @@ const MobileView: React.FC<MobileViewProps> = ({
 }) => {
   // Mock hooks - replace with actual implementations
   const isDark = false;
-  const itemCount = 1;
+  const itemCount = useAppSelector(selectCartItems);
 
   const handleLogout = () => {
     console.log("Log Out!");
@@ -89,9 +91,9 @@ const MobileView: React.FC<MobileViewProps> = ({
             onClick={onClose}
           >
             <ShoppingCart size={20} />
-            {itemCount > 0 && (
+            {itemCount.length > 0 && (
               <span className="absolute -top-1 -right-1 bg-blue-600 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
-                {itemCount}
+                {itemCount.length}
               </span>
             )}
           </Link>

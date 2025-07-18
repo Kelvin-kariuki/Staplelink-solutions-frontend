@@ -5,20 +5,22 @@ import { ROUTES } from "@/components/routes/routeConstants";
 import { Button } from "@/components/ui/button";
 import { useTheme } from "@/components/contexts/ThemeContext";
 import { useAuth } from "@/components/contexts/AuthContext";
-import { useCart } from "@/components/contexts/CartContext";
 import MobileMenu from "./MobileMenu";
 import Logo from "./Logo";
+import { useAppSelector } from "@/components/store/hooks";
+import { selectCartItems } from "@/components/store/selectors/cartSelectors";
 
 const Header: React.FC = () => {
   const { isDarkMode, toggleTheme } = useTheme();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const { user, logout } = useAuth();
-  const { itemCount } = useCart();
   const isAuthenticated = false;
   const location = useLocation();
   const navigate = useNavigate();
 
   const isActive = (path: string) => location.pathname === path;
+
+  const itemCount = useAppSelector(selectCartItems)
 
   const navLinkClass = (path: string) => {
     return `px-3 py-2 rounded-md text-md leading-comfy font-semibold transition-colors ${
@@ -121,9 +123,9 @@ const Header: React.FC = () => {
                 className="hidden md:block relative p-2 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors duration-200"
               >
                 <ShoppingCart className="h-5 w-5" />
-                {itemCount > 0 && (
+                {itemCount.length > 0 && (
                   <span className="absolute -top-1 -right-1 bg-blue-600 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
-                    {itemCount}
+                    {itemCount.length}
                   </span>
                 )}
               </Link>

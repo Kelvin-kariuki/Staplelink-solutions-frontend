@@ -1,7 +1,6 @@
 import React from "react";
 import { ArrowLeft } from "lucide-react";
 import { useTheme } from "@/components/contexts/ThemeContext";
-import { useCart } from "@/components/contexts/CartContext";
 import { useAuth } from "@/components/contexts/AuthContext";
 import { useNavigate, useParams } from "react-router-dom";
 import { ROUTES } from "@/components/routes/routeConstants";
@@ -13,16 +12,25 @@ import { QuantitySelector } from "./QuantitySelector";
 import { ProductHeader } from "./ProductHeader";
 import { ProductImageGallery } from "./ProductImageGallery";
 import { useProductDetails } from "@/components/hooks/useProductDetails";
+import type { CartItem } from "../../Cart/cart.types";
+import { useAppDispatch, useAppSelector } from "@/components/store/hooks";
+import { addToCart, setError } from "@/components/store/slices/cartSlice";
+import {
+  selectCartIsLoading,
+  selectIsItemInCart,
+} from "@/components/store/selectors/cartSelectors";
 
-
-const ProductDetails: React.FC = ({
-}) => {
+const ProductDetails: React.FC = ({}) => {
   const { isDarkMode } = useTheme();
-  const { addToCart } = useCart();
   const { isAdmin } = useAuth();
   const navigate = useNavigate();
+  const dispatch = useAppDispatch();
 
   const { productId } = useParams<{ productId: string }>();
+  const isLoading = useAppSelector(selectCartIsLoading);
+  const isItemInCart = useAppSelector((state) =>
+    selectIsItemInCart(state, productId || "")
+  );
 
   const {
     product,
@@ -31,8 +39,8 @@ const ProductDetails: React.FC = ({
     activeTab,
     setSelectedImage,
     setActiveTab,
-    incrementQuantity,
-    decrementQuantity,
+    handleIncrementQuantity,
+    handleDecrementQuantity,
   } = useProductDetails(productId);
 
   if (!product) {
@@ -63,18 +71,25 @@ const ProductDetails: React.FC = ({
   ];
 
   const handleAddToCart = () => {
-    for (let i = 0; i < quantity; i++) {
-      addToCart({
-        id: product.id,
-        name: product.name,
-        price: product.price,
-        image: product.image,
-        category: "",
-        inStock: false,
-        description: "",
-        rating: 0,
-        reviews: 0,
-      });
+    if (!product.inStock) {
+      console.warn("error", "Product is out of stock");
+      return;
+    }
+    const cartItem: CartItem = {
+      id: product.id,
+      name: product.name,
+      price: product.price,
+      image: product.image,
+      quantity,
+    };
+
+    try {
+      dispatch(addToCart(cartItem));
+      // You can add toast notification here
+      console.log("success", "Product added to cart");
+    } catch (error) {
+      dispatch(setError("Failed to add item to cart"));
+      console.error("Error adding to cart:", error);
     }
   };
 
@@ -128,8 +143,8 @@ const ProductDetails: React.FC = ({
             <div className="mb-8">
               <QuantitySelector
                 quantity={quantity}
-                onIncrement={incrementQuantity}
-                onDecrement={decrementQuantity}
+                onIncrement={handleIncrementQuantity}
+                onDecrement={handleDecrementQuantity}
                 isDarkMode={isDarkMode}
               />
 
@@ -140,6 +155,8 @@ const ProductDetails: React.FC = ({
                 onEdit={handleEdit}
                 onDelete={handleDelete}
                 isAdmin={isAdmin}
+                isLoading={isLoading}
+                isItemInCart={isItemInCart}
               />
             </div>
 
