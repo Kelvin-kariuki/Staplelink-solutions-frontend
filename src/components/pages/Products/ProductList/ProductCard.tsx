@@ -1,6 +1,5 @@
 import React from "react";
 import { Star, ShoppingCart, Eye, Edit, Trash2 } from "lucide-react";
-import { useAuth } from "@/components/contexts/AuthContext";
 import type { Product } from "../types";
 import { useTheme } from "@/components/contexts/ThemeContext";
 import { Button } from "@/components/ui/button";
@@ -9,6 +8,7 @@ import { addToCart, setError } from "@/components/store/slices/cartSlice";
 import type { CartItem } from "../../Cart/cart.types";
 import { ROUTES } from "@/components/routes/routeConstants";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "@/components/hooks/useAuth";
 
 interface ProductCardProps {
   product: Product;
@@ -171,7 +171,7 @@ const ProductCard: React.FC<ProductCardProps> = ({
         </div>
 
         <div className="flex space-x-2 mt-3">
-          {showAdminControls && user?.role === "admin" && (
+          {showAdminControls && user?.isAdmin && (
             <>
               <Button
                 onClick={handleUpdate}

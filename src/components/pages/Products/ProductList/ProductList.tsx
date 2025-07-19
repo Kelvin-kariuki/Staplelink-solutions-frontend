@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import { Plus } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useTheme } from "@/components/contexts/ThemeContext";
-import { useAuth } from "@/components/contexts/AuthContext";
 import { mockProducts } from "@/components/data/mockProducts";
 import ProductCard from "./ProductCard";
 import { Button } from "@/components/ui/button";
@@ -10,6 +9,7 @@ import ProductSearchFilter from "./ProductSearchFilter";
 import ProductCategoryFilter from "./ProductCategoryFilter";
 import ProductSortFilter from "./ProductSortFilter";
 import { ROUTES } from "@/components/routes/routeConstants";
+import { useAuth } from "@/components/hooks/useAuth";
 
 const ProductList: React.FC = () => {
   const { isDarkMode } = useTheme();

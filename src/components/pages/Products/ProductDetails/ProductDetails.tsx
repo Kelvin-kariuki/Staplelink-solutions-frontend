@@ -1,7 +1,6 @@
 import React from "react";
 import { ArrowLeft } from "lucide-react";
 import { useTheme } from "@/components/contexts/ThemeContext";
-import { useAuth } from "@/components/contexts/AuthContext";
 import { useNavigate, useParams } from "react-router-dom";
 import { ROUTES } from "@/components/routes/routeConstants";
 import { ProductTabs } from "./ProductTabs";
@@ -19,10 +18,11 @@ import {
   selectCartIsLoading,
   selectIsItemInCart,
 } from "@/components/store/selectors/cartSelectors";
+import { useAuth } from "@/components/hooks/useAuth";
 
 const ProductDetails: React.FC = ({}) => {
   const { isDarkMode } = useTheme();
-  const { isAdmin } = useAuth();
+  const { isAdmin, user } = useAuth();
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
 

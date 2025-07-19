@@ -9,14 +9,14 @@ import {
   Truck,
 } from "lucide-react";
 import { useTheme } from "@/components/contexts/ThemeContext";
-// import { useAuth } from "@/components/contexts/AuthContext";
 import { ROUTES } from "@/components/routes/routeConstants";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "@/components/hooks/useAuth";
 
 const OrderList: React.FC = () => {
   const { isDarkMode } = useTheme();
   const navigate = useNavigate();
-  // const { user } = useAuth();
+  const { user } = useAuth();
 
   // Mock orders data
   const orders = [
@@ -59,20 +59,20 @@ const OrderList: React.FC = () => {
     navigate(`${ROUTES.ORDERS_LIST}/${orderId}`);
   };
 
-  // if (!user) {
-  //   return (
-  //     <div className={`min-h-screen ${isDarkMode ? 'bg-gray-900' : 'bg-gray-50'} py-8`}>
-  //       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-  //         <div className="text-center py-12">
-  //           <Package className={`mx-auto h-16 w-16 ${isDarkMode ? 'text-gray-400' : 'text-gray-400'} mb-4`} />
-  //           <p className={`text-lg ${isDarkMode ? 'text-gray-400' : 'text-gray-600'} mb-4`}>
-  //             Please sign in to view your orders
-  //           </p>
-  //         </div>
-  //       </div>
-  //     </div>
-  //   );
-  // }
+  if (!user) {
+    return (
+      <div className={`min-h-screen ${isDarkMode ? 'bg-gray-900' : 'bg-gray-50'} py-8`}>
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center py-12">
+            <Package className={`mx-auto h-16 w-16 ${isDarkMode ? 'text-gray-400' : 'text-gray-400'} mb-4`} />
+            <p className={`text-lg ${isDarkMode ? 'text-gray-400' : 'text-gray-600'} mb-4`}>
+              Please sign in to view your orders
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   const getStatusIcon = (status: string) => {
     switch (status) {

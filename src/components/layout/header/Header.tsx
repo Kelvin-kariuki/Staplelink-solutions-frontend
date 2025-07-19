@@ -1,26 +1,28 @@
 import React, { useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { Menu, X, ShoppingCart, User, Moon, Sun } from "lucide-react";
 import { ROUTES } from "@/components/routes/routeConstants";
 import { Button } from "@/components/ui/button";
 import { useTheme } from "@/components/contexts/ThemeContext";
-import { useAuth } from "@/components/contexts/AuthContext";
 import MobileMenu from "./MobileMenu";
 import Logo from "./Logo";
 import { useAppSelector } from "@/components/store/hooks";
 import { selectCartItems } from "@/components/store/selectors/cartSelectors";
+import { useAuth } from "@/components/hooks/useAuth";
 
 const Header: React.FC = () => {
   const { isDarkMode, toggleTheme } = useTheme();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const { user, logout } = useAuth();
-  const isAuthenticated = false;
+  const isAuthenticated = !!user;
+
+  console.log("Debug - user object:", user);
+  // console.log("Debug - isAuthenticated:", isAuthenticated);
   const location = useLocation();
-  const navigate = useNavigate();
 
   const isActive = (path: string) => location.pathname === path;
 
-  const itemCount = useAppSelector(selectCartItems)
+  const itemCount = useAppSelector(selectCartItems);
 
   const navLinkClass = (path: string) => {
     return `px-3 py-2 rounded-md text-md leading-comfy font-semibold transition-colors ${
@@ -41,11 +43,6 @@ const Header: React.FC = () => {
   const closeMobileMenu = () => {
     setIsMobileMenuOpen(false);
   };
-
-  const handleSignInClick = () => {
-    navigate(ROUTES.SIGN_IN);
-  };
-
 
   return (
     <>
@@ -136,7 +133,7 @@ const Header: React.FC = () => {
                   <Button className="flex items-center space-x-2 p-2 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors duration-200">
                     <User className="h-5 w-5" />
                     <span className="hidden sm:inline text-sm">
-                      {user.name}
+                      {user.firstName}
                     </span>
                   </Button>
                   <div className="absolute right-0 mt-2 w-48 bg-white dark:bg-gray-800 rounded-lg shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200">
@@ -150,15 +147,15 @@ const Header: React.FC = () => {
                   </div>
                 </div>
               ) : (
-                <Button
-                  onClick={handleSignInClick}
+                <Link
+                  to={ROUTES.SIGN_IN}
                   className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200"
                 >
                   <User className="h-4 w-4" />
                   <span className="text-sm text-white hidden md:inline">
                     Sign In
                   </span>
-                </Button>
+                </Link>
               )}
 
               {/* Mobile menu buttons - Theme toggle + Hamburger */}
