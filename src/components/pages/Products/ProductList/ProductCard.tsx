@@ -175,15 +175,25 @@ const ProductCard: React.FC<ProductCardProps> = ({
             <>
               <Button
                 onClick={handleUpdate}
-                className="flex-1 text-md leading-comfy sm:flex-none flex items-center justify-center gap-2 px-4 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors duration-200"
+                className={`flex-1 flex items-center justify-center space-x-2 py-2 px-3 rounded-md text-md leading-comfy transition-colors ${
+                  isDarkMode
+                    ? "bg-yellow-600 text-white text-md hover:bg-yellow-700"
+                    : "bg-yellow-600 text-white text-md hover:bg-yellow-700"
+                }`}
               >
                 <Edit className="h-4 w-4" />
+                Edit
               </Button>
               <Button
                 onClick={handleDelete}
-                className="flex-1 text-md leading-comfy sm:flex-none flex items-center justify-center gap-2 px-4 py-2 border border-red-300 text-red-600 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors duration-200"
+                className={`flex-1 flex items-center justify-center space-x-2 py-2 px-3 rounded-md text-md leading-comfy transition-colors ${
+                  isDarkMode
+                    ? "bg-red-600 text-white text-md hover:bg-red-700"
+                    : "bg-red-600 text-white text-md hover:bg-red-700"
+                }`}
               >
                 <Trash2 className="h-4 w-4" />
+                Delete
               </Button>
             </>
           )}

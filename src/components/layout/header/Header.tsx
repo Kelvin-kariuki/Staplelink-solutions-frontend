@@ -3,6 +3,14 @@ import { Link, useLocation } from "react-router-dom";
 import { Menu, X, ShoppingCart, User, Moon, Sun } from "lucide-react";
 import { ROUTES } from "@/components/routes/routeConstants";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { useTheme } from "@/components/contexts/ThemeContext";
 import MobileMenu from "./MobileMenu";
 import Logo from "./Logo";
@@ -128,35 +136,55 @@ const Header: React.FC = () => {
               </Link>
 
               {/* User Auth - Desktop Only */}
-              {user ? (
-                <div className="hidden md:block relative group">
-                  <Button className="flex items-center space-x-2 p-2 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors duration-200">
-                    <User className="h-5 w-5" />
-                    <span className="hidden sm:inline text-sm">
-                      {user.firstName}
-                    </span>
-                  </Button>
-                  <div className="absolute right-0 mt-2 w-48 bg-white dark:bg-gray-800 rounded-lg shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200">
-                    <Button
-                      variant="ghost"
-                      onClick={logout}
-                      className="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+              <div className="hidden md:block">
+                {user ? (
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button
+                        variant="ghost"
+                        className="relative h-10 w-10 rounded-full bg-blue-600 hover:bg-blue-700 transition-colors duration-200"
+                      >
+                        <span className="text-white font-medium text-sm">
+                          {`${user.firstName?.[0] || ""}${
+                            user.lastName?.[0] || ""
+                          }`}
+                        </span>
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent
+                      className="w-56"
+                      align="end"
+                      forceMount
                     >
-                      Sign Out
-                    </Button>
-                  </div>
-                </div>
-              ) : (
-                <Link
-                  to={ROUTES.SIGN_IN}
-                  className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200"
-                >
-                  <User className="h-4 w-4" />
-                  <span className="text-sm text-white hidden md:inline">
-                    Sign In
-                  </span>
-                </Link>
-              )}
+                      <DropdownMenuLabel className="font-normal">
+                        <div className="flex flex-col space-y-1">
+                          <p className="text-md font-semibold leading-comfy">
+                            {`${user.firstName || ""} ${user.lastName || ""}`}
+                          </p>
+                          <p className="text-sm leading-comfy text-muted-foreground">
+                            {user.email || ""}
+                          </p>
+                        </div>
+                      </DropdownMenuLabel>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem
+                        className="text-md leading-comfy"
+                        onClick={logout}
+                      >
+                        Sign Out
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                ) : (
+                  <Link
+                    to={ROUTES.SIGN_IN}
+                    className="bg-blue-600 text-white px-5 py-3 rounded-lg hover:bg-blue-700 transition-colors flex items-center justify-center space-x-2"
+                  >
+                    <User className="h-4 w-4 text-white" />
+                    <span className="text-md text-white">Sign In</span>
+                  </Link>
+                )}
+              </div>
 
               {/* Mobile menu buttons - Theme toggle + Hamburger */}
               <div className="md:hidden flex items-center space-x-2">
