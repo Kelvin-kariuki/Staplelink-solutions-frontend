@@ -10,6 +10,10 @@ import ProductCategoryFilter from "./ProductCategoryFilter";
 import ProductSortFilter from "./ProductSortFilter";
 import { ROUTES } from "@/components/routes/routeConstants";
 import { useAuth } from "@/components/hooks/useAuth";
+import FormModal from "@/components/Reusable/FormModal";
+import NewProductForm from "../forms/NewProductForm";
+import type { NewProductFormData } from "../types";
+import { toast } from "sonner";
 
 const ProductList: React.FC = () => {
   const { isDarkMode } = useTheme();
@@ -18,6 +22,8 @@ const ProductList: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [sortBy, setSortBy] = useState("name");
+  const [modalOpen, setModalOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const categories = [
     "All",
@@ -58,6 +64,43 @@ const ProductList: React.FC = () => {
     navigate(`${ROUTES.PRODUCTS_LIST}/${productId}`);
   };
 
+  const handleOpenModal = () => {
+    setModalOpen(true);
+  };
+
+  const handleCloseModal = () => {
+    setModalOpen(false);
+    setIsSubmitting(false);
+  };
+
+  const handleSubmitProduct = async (data: NewProductFormData) => {
+    setIsSubmitting(true);
+
+    try {
+      // Simulate API call
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+
+      // Here you would typically make an API call to save the product
+      console.log("Submitting product:", data);
+
+      // Show success message
+      toast.success("Success!", {
+        description: "Product has been added successfully",
+      });
+
+      // Close modal
+      handleCloseModal();
+
+      // Optionally refresh the product list or add to local state
+      // You might want to refetch products or update your state here
+    } catch (error) {
+      toast.error("Error", {
+        description: "Failed to add product. Please try again.",
+      });
+      setIsSubmitting(false);
+    }
+  };
+
   return (
     <div
       className={`min-h-screen ${
@@ -74,7 +117,10 @@ const ProductList: React.FC = () => {
             Products
           </h1>
           {isAdmin && (
-            <Button className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors flex items-center space-x-2">
+            <Button
+              onClick={handleOpenModal}
+              className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors flex items-center space-x-2"
+            >
               <Plus size={16} />
               <span>Add New Product</span>
             </Button>
@@ -128,6 +174,19 @@ const ProductList: React.FC = () => {
           </div>
         )}
       </div>
+      <FormModal
+        isOpen={modalOpen}
+        onClose={handleCloseModal}
+        title="Add New Product"
+        onSubmit={() => handleSubmitProduct}
+        isLoading={isSubmitting}
+      >
+        <NewProductForm
+          onSubmit={handleSubmitProduct}
+          isLoading={isSubmitting}
+          title=""
+        />
+      </FormModal>
     </div>
   );
 };
