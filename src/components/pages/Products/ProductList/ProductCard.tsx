@@ -1,6 +1,6 @@
-import React from "react";
+import React, { useState } from "react";
 import { Star, ShoppingCart, Eye, Edit, Trash2 } from "lucide-react";
-import type { Product } from "../types";
+import type { NewProductFormData, Product } from "../types";
 import { useTheme } from "@/components/contexts/ThemeContext";
 import { Button } from "@/components/ui/button";
 import { useAppDispatch } from "@/components/store/hooks";
@@ -9,6 +9,9 @@ import type { CartItem } from "../../Cart/cart.types";
 import { ROUTES } from "@/components/routes/routeConstants";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/components/hooks/useAuth";
+import { toast } from "sonner";
+import FormModal from "@/components/Reusable/FormModal";
+import NewProductForm from "../forms/NewProductForm";
 
 interface ProductCardProps {
   product: Product;
@@ -26,6 +29,8 @@ const ProductCard: React.FC<ProductCardProps> = ({
   const navigate = useNavigate();
   const { isDarkMode } = useTheme();
   const { user } = useAuth();
+  const [modalOpen, setModalOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleAddToCart = (product: Product) => {
     if (!product.inStock) {
@@ -36,7 +41,7 @@ const ProductCard: React.FC<ProductCardProps> = ({
       id: product.id,
       name: product.name,
       price: product.price,
-      image: product.image,
+      image: product.images[0],
       quantity: 1,
     };
     try {
@@ -50,6 +55,7 @@ const ProductCard: React.FC<ProductCardProps> = ({
   };
 
   const handleUpdate = () => {
+    setModalOpen(true);
     console.log("info", "Product update feature coming soon");
   };
 
@@ -59,6 +65,39 @@ const ProductCard: React.FC<ProductCardProps> = ({
 
   const handleViewProduct = (productId: string) => {
     navigate(`${ROUTES.PRODUCTS_LIST}/${productId}`);
+  };
+
+  const handleCloseModal = () => {
+    setModalOpen(false);
+    setIsSubmitting(false);
+  };
+
+  const handleSubmitProduct = async (data: NewProductFormData) => {
+    setIsSubmitting(true);
+
+    try {
+      // Simulate API call
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+
+      // Here you would typically make an API call to save the product
+      console.log("Submitting product:", data);
+
+      // Show success message
+      toast.success("Success!", {
+        description: "Product has been added successfully",
+      });
+
+      // Close modal
+      handleCloseModal();
+
+      // Optionally refresh the product list or add to local state
+      // You might want to refetch products or update your state here
+    } catch (error) {
+      toast.error("Error", {
+        description: "Failed to add product. Please try again.",
+      });
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -199,6 +238,19 @@ const ProductCard: React.FC<ProductCardProps> = ({
           )}
         </div>
       </div>
+      <FormModal
+        isOpen={modalOpen}
+        onClose={handleCloseModal}
+        title="Edit Product"
+        onSubmit={() => handleSubmitProduct}
+        isLoading={isSubmitting}
+      >
+        <NewProductForm
+          onSubmit={handleSubmitProduct}
+          isLoading={isSubmitting}
+          title=""
+        />
+      </FormModal>
     </div>
   );
 };

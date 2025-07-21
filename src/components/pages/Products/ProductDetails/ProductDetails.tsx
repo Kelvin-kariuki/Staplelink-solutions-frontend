@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import { useTheme } from "@/components/contexts/ThemeContext";
 import { useNavigate, useParams } from "react-router-dom";
@@ -22,7 +22,7 @@ import { useAuth } from "@/components/hooks/useAuth";
 
 const ProductDetails: React.FC = ({}) => {
   const { isDarkMode } = useTheme();
-  const { isAdmin, user } = useAuth();
+  const { isAdmin } = useAuth();
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
 
@@ -31,6 +31,7 @@ const ProductDetails: React.FC = ({}) => {
   const isItemInCart = useAppSelector((state) =>
     selectIsItemInCart(state, productId || "")
   );
+  const [modalOpen, setModalOpen] = useState(false);
 
   const {
     product,
@@ -94,6 +95,7 @@ const ProductDetails: React.FC = ({}) => {
   };
 
   const handleEdit = () => {
+    setModalOpen(true);
     console.log("Edit product functionality would be implemented here");
   };
 
@@ -151,6 +153,8 @@ const ProductDetails: React.FC = ({}) => {
               <ProductActions
                 product={product}
                 quantity={quantity}
+                modalOpen={modalOpen}
+                setModalOpen={setModalOpen}
                 onAddToCart={handleAddToCart}
                 onEdit={handleEdit}
                 onDelete={handleDelete}
