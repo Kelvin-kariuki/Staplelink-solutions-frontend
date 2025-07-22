@@ -11,6 +11,8 @@ interface ProductActionsProps {
   onAddToCart: () => void;
   onEdit?: () => void;
   onDelete?: () => void;
+  onConfirmDelete?: () => void;
+  onCloseDeleteModal?: () => void;
   isAdmin: boolean;
   isLoading?: boolean;
   isItemInCart?: boolean;
@@ -26,11 +28,15 @@ export const ProductActions: React.FC<ProductActionsProps> = ({
   onAddToCart,
   onEdit,
   onDelete,
+  onConfirmDelete,
+  onCloseDeleteModal,
   isAdmin,
   isLoading = false,
   isItemInCart = false,
 }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+
   //If item is in cart, do not show the add to cart button.
   if (isItemInCart) {
     return (
@@ -49,7 +55,6 @@ export const ProductActions: React.FC<ProductActionsProps> = ({
               Edit
             </button>
             <button
-              onClick={onDelete}
               className="bg-red-600 text-white text-md px-4 py-3 rounded-lg hover:bg-red-700 transition-colors"
             >
               Delete
@@ -163,6 +168,7 @@ export const ProductActions: React.FC<ProductActionsProps> = ({
           title=""
         />
       </FormModal>
+   
     </>
   );
 };

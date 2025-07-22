@@ -19,6 +19,8 @@ import {
   selectIsItemInCart,
 } from "@/components/store/selectors/cartSelectors";
 import { useAuth } from "@/components/hooks/useAuth";
+import { toast } from "sonner";
+import DeleteModal from "@/components/Reusable/DeleteModal";
 
 const ProductDetails: React.FC = ({}) => {
   const { isDarkMode } = useTheme();
@@ -32,6 +34,8 @@ const ProductDetails: React.FC = ({}) => {
     selectIsItemInCart(state, productId || "")
   );
   const [modalOpen, setModalOpen] = useState(false);
+  const [deleteModal, setDeleteModal] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const {
     product,
@@ -99,12 +103,37 @@ const ProductDetails: React.FC = ({}) => {
     console.log("Edit product functionality would be implemented here");
   };
 
-  const handleDelete = () => {
-    console.log("Delete product functionality would be implemented here");
-  };
-
   const onGoBackToProducts = () => {
     navigate(ROUTES.PRODUCTS_LIST);
+  };
+
+  const handleDelete = () => {
+    setDeleteModal(true);
+    console.log("info", "Product delete feature coming soon");
+  };
+
+  const handleCloseDeleteModal = () => {
+    setDeleteModal(false);
+    setIsDeleting(false);
+  };
+
+  const handleConfirmDelete = async () => {
+    setIsDeleting(true);
+
+    try {
+      // Call the onDelete function from state.
+
+      toast.success("Success!", {
+        description: "Product has been deleted successfully",
+      });
+
+      handleCloseDeleteModal();
+    } catch (error) {
+      toast.error("Error", {
+        description: "Failed to delete product. Please try again.",
+      });
+      setIsDeleting(false);
+    }
   };
 
   return (
@@ -158,6 +187,8 @@ const ProductDetails: React.FC = ({}) => {
                 onAddToCart={handleAddToCart}
                 onEdit={handleEdit}
                 onDelete={handleDelete}
+                onConfirmDelete={handleConfirmDelete}
+                onCloseDeleteModal={handleCloseDeleteModal}
                 isAdmin={isAdmin}
                 isLoading={isLoading}
                 isItemInCart={isItemInCart}
@@ -183,6 +214,14 @@ const ProductDetails: React.FC = ({}) => {
           isDarkMode={isDarkMode}
         />
       </div>
+      <DeleteModal
+        isOpen={deleteModal}
+        onClose={handleCloseDeleteModal}
+        onConfirm={handleConfirmDelete}
+        title="Delete Product"
+        itemName={product.name}
+        isLoading={isDeleting}
+      />
     </div>
   );
 };

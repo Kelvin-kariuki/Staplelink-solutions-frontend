@@ -12,6 +12,7 @@ import { useAuth } from "@/components/hooks/useAuth";
 import { toast } from "sonner";
 import FormModal from "@/components/Reusable/FormModal";
 import NewProductForm from "../forms/NewProductForm";
+import DeleteModal from "@/components/Reusable/DeleteModal";
 
 interface ProductCardProps {
   product: Product;
@@ -31,6 +32,8 @@ const ProductCard: React.FC<ProductCardProps> = ({
   const { user } = useAuth();
   const [modalOpen, setModalOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [deleteModal, setDeleteModal] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const handleAddToCart = (product: Product) => {
     if (!product.inStock) {
@@ -46,8 +49,9 @@ const ProductCard: React.FC<ProductCardProps> = ({
     };
     try {
       dispatch(addToCart(cartItem));
-      // You can add toast notification here
-      console.log("success", "Product added to cart");
+      toast.success("Success!", {
+        description: "Product added to cart successfully",
+      });
     } catch (error) {
       dispatch(setError("Failed to add item to cart"));
       console.error("Error adding to cart:", error);
@@ -60,6 +64,7 @@ const ProductCard: React.FC<ProductCardProps> = ({
   };
 
   const handleDelete = () => {
+    setDeleteModal(true);
     console.log("info", "Product delete feature coming soon");
   };
 
@@ -70,6 +75,30 @@ const ProductCard: React.FC<ProductCardProps> = ({
   const handleCloseModal = () => {
     setModalOpen(false);
     setIsSubmitting(false);
+  };
+
+  const handleCloseDeleteModal = () => {
+    setDeleteModal(false);
+    setIsDeleting(false);
+  };
+
+  const handleConfirmDelete = async () => {
+    setIsDeleting(true);
+
+    try {
+      // Call the onDelete function from state.
+
+      toast.success("Success!", {
+        description: "Product has been deleted successfully",
+      });
+
+      handleCloseDeleteModal();
+    } catch (error) {
+      toast.error("Error", {
+        description: "Failed to delete product. Please try again.",
+      });
+      setIsDeleting(false);
+    }
   };
 
   const handleSubmitProduct = async (data: NewProductFormData) => {
@@ -251,6 +280,14 @@ const ProductCard: React.FC<ProductCardProps> = ({
           title=""
         />
       </FormModal>
+      <DeleteModal
+        isOpen={deleteModal}
+        onClose={handleCloseDeleteModal}
+        onConfirm={handleConfirmDelete}
+        title="Delete Product"
+        itemName={product.name}
+        isLoading={isDeleting}
+      />
     </div>
   );
 };
