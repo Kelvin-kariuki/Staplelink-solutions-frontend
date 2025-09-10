@@ -8,19 +8,19 @@ import type {
   UpdateProfileData,
 } from "@/components/store/user";
 
-const API_URL = "http:localhost:8000/api";
+const API_URL = "http://localhost:8000/api/v1/users";
 
 const authService = {
-  //login endpoint
-  login: async (credentials: LoginCredentials): Promise<AxiosResponse<any>> => {
-    return await axios.post(`${API_URL}/auth/login`, credentials);
-  },
-
-  //register endpoint
+  //register endpoint.
   register: async (
     credentials: RegisterCredentials
   ): Promise<AxiosResponse<any>> => {
-    return await axios.post(`${API_URL}/auth/register`, credentials);
+    return await axios.post(`${API_URL}/signup`, credentials);
+  },
+
+  //login endpoint.
+  login: async (credentials: LoginCredentials): Promise<AxiosResponse<any>> => {
+    return await axios.post(`${API_URL}/login`, credentials);
   },
 
   //logout
@@ -67,7 +67,7 @@ const authService = {
     passwordData: ChangePasswordData,
     token: string | null
   ): Promise<AxiosResponse<any>> => {
-    return await axios.put(`${API_URL}/auth/change-password`, passwordData, {
+    return await axios.put(`${API_URL}/updatedMyPassword`, passwordData, {
       headers: {
         Authorization: `Bearer ${token}`,
       },
@@ -78,7 +78,7 @@ const authService = {
   forgotPassword: async (
     forgotData: ForgotPasswordData
   ): Promise<AxiosResponse<any>> => {
-    return await axios.post(`${API_URL}/auth/forgot-password`, forgotData);
+    return await axios.post(`${API_URL}/forgotPassword`, forgotData);
   },
 
   //validate password

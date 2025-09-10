@@ -32,23 +32,23 @@ const SignUpForm: React.FC<SignUpFormProps> = ({ onSubmit, isLoading }) => {
   const form = useForm<SignUpFormData>({
     resolver: zodResolver(signUpSchema),
     defaultValues: {
-      fullName: "",
+      firstName: "",
+      lastName: "",
       email: "",
       password: "",
-      confirmPassword: "",
+      passwordConfirm: "",
     },
   });
 
   const handleSubmit = async (data: SignUpFormData) => {
     try {
-      const { confirmPassword, ...submitData } = data;
-
       if (onSubmit) {
-        await onSubmit(submitData);
+        await onSubmit(data, () => form.reset());
       } else {
         //Default behaviour
         console.log("Sign up with:", data);
-        navigate(ROUTES.SIGN_IN);
+        form.reset();
+        navigate(ROUTES.HOME);
       }
     } catch (error) {
       console.error("Sign up failed:", error);
@@ -84,18 +84,39 @@ const SignUpForm: React.FC<SignUpFormProps> = ({ onSubmit, isLoading }) => {
               onSubmit={form.handleSubmit(handleSubmit)}
               className="space-y-6"
             >
-              {/* Full Name Field */}
+              {/* First Name Field */}
               <FormField
                 control={form.control}
-                name="fullName"
+                name="firstName"
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel className="text-md leading-comfy">
-                      Full Name
+                      First Name
                     </FormLabel>
                     <FormControl>
                       <Input
-                        placeholder="Enter your full name"
+                        placeholder="Enter your first name"
+                        disabled={isLoading}
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              {/* First Name Field */}
+              <FormField
+                control={form.control}
+                name="lastName"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-md leading-comfy">
+                      Last Name
+                    </FormLabel>
+                    <FormControl>
+                      <Input
+                        placeholder="Enter your last name"
                         disabled={isLoading}
                         {...field}
                       />
@@ -152,7 +173,7 @@ const SignUpForm: React.FC<SignUpFormProps> = ({ onSubmit, isLoading }) => {
               {/* Confirm Password Field */}
               <FormField
                 control={form.control}
-                name="confirmPassword"
+                name="passwordConfirm"
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel className="text-md leading-comfy">
@@ -195,7 +216,9 @@ const SignUpForm: React.FC<SignUpFormProps> = ({ onSubmit, isLoading }) => {
           </Form>
           {/* Sign in Link */}
           <div className="mt-6 text-center">
-            <p className="text-base text-gray-600 dark:text-gray-400">Already have an account? </p>
+            <p className="text-base text-gray-600 dark:text-gray-400">
+              Already have an account?{" "}
+            </p>
             <Link
               to={ROUTES.SIGN_IN}
               className="text-blue-600 text-lg leading-comfy hover:text-blue-500 font-medium transition-colors"

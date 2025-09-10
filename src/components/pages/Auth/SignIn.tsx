@@ -1,67 +1,71 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import type { SignInFormData } from "./Auth.types";
 import { ROUTES } from "@/components/routes/routeConstants";
 import SignInForm from "./forms/SignInForm";
 import Logo from "@/components/layout/header/Logo";
 import { useTheme } from "@/components/contexts/ThemeContext";
-import { useAuth } from "@/components/hooks/useAuth";
 import { toast } from "sonner";
+import { useAppDispatch, useAppSelector } from "@/components/store/hooks";
+import { clearError, loginUser } from "@/components/store/slices/authSlice";
 
 const SignIn: React.FC = () => {
   const navigate = useNavigate();
   const { isDarkMode } = useTheme();
-  const { login, isLoading, error, isAuthenticated, clearAuthError } =
-    useAuth();
+  const dispatch = useAppDispatch();
+  const { isLoading, error, user, token } = useAppSelector(
+    (state) => state.auth
+  );
 
-  const [localLoading, setLocalLoading] = useState(false);
-
+  // Clear error when component mounts
   useEffect(() => {
-    if (isAuthenticated) {
+    if (error) {
+      dispatch(clearError());
+    }
+  }, [dispatch]);
+
+  // Handle successful login - redirect to home
+  useEffect(() => {
+    if (user && token) {
+      toast.success("Welcome!", {
+        description: "You have successfully signed in.",
+      });
       navigate(ROUTES.HOME);
     }
-  }, [isAuthenticated, navigate]);
+  }, [user, token, navigate]);
 
+  // Handle login errors
   useEffect(() => {
     if (error) {
       toast.error("Sign In Failed", {
         description: error,
       });
-      // Clear error after showing it
-      const timer = setTimeout(() => {
-        clearAuthError();
-      }, 100);
-      return () => clearTimeout(timer);
     }
-  }, [error, clearAuthError]);
+  }, [error]);
 
   const handleSignIn = async (data: SignInFormData) => {
-    setLocalLoading(true);
-    clearAuthError();
-
     try {
       console.log("Signing in with:", data);
-      //Make api call here
-      const result = await login({
-        email: data.email,
-        password: data.password,
-      });
-      //simulate loading delay
-      // Check if login was successful
-      if (result.meta.requestStatus === "fulfilled") {
-        toast.success("Welcome!", {
-          description: "You have successfully signed in.",
-        });
-        // Navigation will happen automatically due to useEffect above
-      }
 
-      //On succesful sign in, redirect to Home
-      navigate(ROUTES.HOME);
+      // Dispatch the login action
+      const resultAction = await dispatch(
+        loginUser({
+          email: data.email,
+          password: data.password,
+        })
+      );
+
+      // Check if login was successful
+      if (loginUser.fulfilled.match(resultAction)) {
+        console.log("Login successful:", resultAction.payload);
+        // Success is handled by useEffect above
+      } else if (loginUser.rejected.match(resultAction)) {
+        console.error("Login failed:", resultAction.payload);
+        // Error is handled by useEffect above
+      }
     } catch (error) {
-      console.error("Sign in failed:", error);
-      //Handle error - show a toast notification
-    } finally {
-      setLocalLoading(false);
+      console.error("Unexpected error during sign in:", error);
+      toast.error("An unexpected error occurred. Please try again.");
     }
   };
   return (
@@ -76,10 +80,7 @@ const SignIn: React.FC = () => {
       </div>
 
       {/* Form */}
-      <SignInForm
-        onSubmit={handleSignIn}
-        isLoading={isLoading || localLoading}
-      />
+      <SignInForm onSubmit={handleSignIn} isLoading={isLoading} />
     </div>
   );
 };

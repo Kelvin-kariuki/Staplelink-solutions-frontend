@@ -19,7 +19,7 @@ const MobileView: React.FC<MobileViewProps> = ({
   isAuthenticated,
 }) => {
   const { isDarkMode } = useTheme();
-  const itemCount = useAppSelector(selectCartItems);
+  // const itemCount = useAppSelector(selectCartItems);
   const { user, logout } = useAuth();
 
   const handleLogout = () => {
@@ -110,14 +110,14 @@ const MobileView: React.FC<MobileViewProps> = ({
           >
             <div className="relative">
               <ShoppingCart className="h-5 w-5" />
-              {itemCount.length > 0 && (
+              {/* {itemCount.length > 0 && (
                 <span className="absolute -top-2 -right-2 bg-blue-600 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-medium">
                   {itemCount.length}
                 </span>
-              )}
+              )} */}
             </div>
             <span>Cart</span>
-            {itemCount.length > 0 && (
+            {/* {itemCount.length > 0 && (
               <span
                 className={`ml-auto text-sm ${
                   isDarkMode ? "text-gray-400" : "text-gray-500"
@@ -125,7 +125,7 @@ const MobileView: React.FC<MobileViewProps> = ({
               >
                 {itemCount.length} items
               </span>
-            )}
+            )} */}
           </Link>
         </div>
 

@@ -4,19 +4,29 @@ export interface User {
   firstName: string;
   lastName: string;
   phone?: string;
-  avatar?: string;
-  isAdmin: boolean;
-  isEmailVerified: boolean;
+  role: "user" | "admin";
+  address?: UserAddress;
+  isActive: boolean;
   createdAt: string;
-  updatedAt: string;
+  updatedAt?: string;
+
+  // Optional fields that might not always be returned from API.
+  avatar?: string;
+  passwordChangedAt?: string;
+}
+
+export interface UserAddress {
+  street?: string;
+  city?: string;
+  county?: string;
+  postalCode?: string;
+  country?: string;
 }
 
 export interface AuthState {
   user: User | null;
   token: string | null;
-  refreshToken: string | null;
   isLoading: boolean;
-  isAuthenticated: boolean;
   error: string | null;
   sessionExpiry: number | null;
 }
@@ -32,7 +42,7 @@ export interface RegisterCredentials {
   lastName: string;
   email: string;
   password: string;
-  phone?: string;
+  passwordConfirm: string;
 }
 
 export interface ForgotPasswordData {

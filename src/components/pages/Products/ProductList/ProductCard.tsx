@@ -44,7 +44,7 @@ const ProductCard: React.FC<ProductCardProps> = ({
       id: product.id,
       name: product.name,
       price: product.price,
-      image: product.images[0],
+      image: product.image,
       quantity: 1,
     };
     try {
