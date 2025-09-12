@@ -127,7 +127,7 @@ const dummyAuthService = {
       name: `${credentials.firstName} ${credentials.lastName}`,
       firstName: credentials.firstName,
       lastName: credentials.lastName,
-      phone: credentials.phone || "",
+      phone:  "",
       isAdmin: false,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
@@ -285,12 +285,12 @@ const dummyAuthService = {
     throw new Error("Forgot password not implemented yet");
   },
 
-  validateResetToken: async (token: string): Promise<any> => {
+  verifyResetToken: async (token: string): Promise<any> => {
     await simulateDelay();
     throw new Error("Token validation not implemented yet");
   },
 
-  resetPassword: async (resetData: ResetPasswordData): Promise<any> => {
+  resetPassword: async (token: string, resetData: ResetPasswordData): Promise<any> => {
     await simulateDelay();
     throw new Error("Reset password not implemented yet");
   },

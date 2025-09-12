@@ -14,18 +14,13 @@ import {
 import { useTheme } from "@/components/contexts/ThemeContext";
 import MobileMenu from "./MobileMenu";
 import Logo from "./Logo";
-import { useAppSelector } from "@/components/store/hooks";
-import { selectCartItems } from "@/components/store/selectors/cartSelectors";
 import { useAuth } from "@/components/hooks/useAuth";
 
 const Header: React.FC = () => {
   const { isDarkMode, toggleTheme } = useTheme();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const { user, logout } = useAuth();
-  const isAuthenticated = !!user;
+  const { isAuthenticated, user, logout } = useAuth();
 
-  console.log("Debug - user object:", user);
-  // console.log("Debug - isAuthenticated:", isAuthenticated);
   const location = useLocation();
 
   const isActive = (path: string) => location.pathname === path;

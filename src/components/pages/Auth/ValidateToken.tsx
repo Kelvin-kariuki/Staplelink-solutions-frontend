@@ -1,34 +1,59 @@
-import React, { useState } from "react";
+import React, { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import type { ValidateTokenFormData } from "./Auth.types";
 import { ROUTES } from "@/components/routes/routeConstants";
 import ValidateTokenForm from "./forms/ValidateTokenForm";
 import { useTheme } from "@/components/contexts/ThemeContext";
 import Logo from "@/components/layout/header/Logo";
+import { useAuth } from "@/components/hooks/useAuth";
+import { useAppDispatch } from "@/components/store/hooks";
+import {
+  clearError,
+  verifyResetToken,
+} from "@/components/store/slices/authSlice";
+import { toast } from "sonner";
 
 const ValidateToken: React.FC = () => {
   const navigate = useNavigate();
+  const dispatch = useAppDispatch();
   const { isDarkMode } = useTheme();
 
-  const [isLoading, setIsLoading] = useState(false);
+  const { isLoading, error } = useAuth();
 
-  const handleSignIn = async (data: ValidateTokenFormData) => {
-    setIsLoading(true);
+  // Clear error when component mounts
+  useEffect(() => {
+    if (error) {
+      dispatch(clearError());
+    }
+  }, [dispatch]);
 
+  // Handle errors
+  useEffect(() => {
+    if (error) {
+      toast.error("Validation Failed", {
+        description: error,
+      });
+    }
+  }, [error]);
+
+  const handleVerifyResetToken = async (data: ValidateTokenFormData) => {
     try {
-      console.log("Validating Token:", data);
-      //Make api call here
+      console.log("Verifying reset token for:", data.token);
 
-      //simulate loading delay
-      await new Promise((resolve) => setTimeout(resolve, 1000));
+      const resultAction = await dispatch(verifyResetToken(data.token));
 
-      //On succesful request, redirect to Reset Password
-      navigate(ROUTES.RESET_PASSWORD);
+      if (verifyResetToken.fulfilled.match(resultAction)) {
+        toast.success("Token Verification succesful", {
+          description:
+            "Your reset token is valid. You may now reset your password.",
+        });
+        navigate(ROUTES.RESET_PASSWORD);
+      } else if (verifyResetToken.rejected.match(resultAction)) {
+        console.error("Token verification failed:", resultAction.payload);
+      }
     } catch (error) {
-      console.error("Validate Token failed:", error);
-      //Handle error - show a toast notification
-    } finally {
-      setIsLoading(false);
+      console.error("Unexpected error during token verification:", error);
+      toast.error("An unexpected error occurred. Please try again.");
     }
   };
   return (
@@ -40,7 +65,10 @@ const ValidateToken: React.FC = () => {
       >
         <Logo />
       </div>
-      <ValidateTokenForm onSubmit={handleSignIn} isLoading={isLoading} />
+      <ValidateTokenForm
+        onSubmit={handleVerifyResetToken}
+        isLoading={isLoading}
+      />
     </div>
   );
 };

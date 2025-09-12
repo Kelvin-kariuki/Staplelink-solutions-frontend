@@ -1,10 +1,11 @@
-import { useCallback } from "react";
+import { useCallback, useMemo } from "react";
 import { useAppDispatch, useAppSelector } from "../store/hooks";
 import type {
   ChangePasswordData,
   ForgotPasswordData,
   LoginCredentials,
   RegisterCredentials,
+  ResetPasswordData,
 } from "../store/user";
 import {
   changePassword,
@@ -13,12 +14,20 @@ import {
   forgotPassword,
   loginUser,
   registerUser,
+  resetPassword,
+  verifyResetToken,
 } from "../store/slices/authSlice";
 import { syncUserCart, clearCartAndUser } from "../store/slices/cartSlice";
 
 export const useAuth = () => {
   const dispatch = useAppDispatch();
   const auth = useAppSelector((state) => state.auth);
+  const isAuthenticated = useMemo(() => !!auth.user, [auth.user]);
+  const role = auth.user?.role ?? null;
+
+  const isAdmin = useMemo(() => role === "admin", [role]);
+  const isCustomer = useMemo(() => role === "user", [role]);
+  const isManager = useMemo(() => role === "admin", [role]);
 
   //register
   const register = useCallback(
@@ -84,6 +93,22 @@ export const useAuth = () => {
     [dispatch]
   );
 
+  //send verify token.
+  const sendVerifyToken = useCallback(
+    (token: string) => {
+      return dispatch(verifyResetToken(token));
+    },
+    [dispatch]
+  );
+
+  //reset password
+  const sendResetPassword = useCallback(
+    (token: string, resetData: ResetPasswordData) => {
+      return dispatch(resetPassword({ token, data: resetData }));
+    },
+    [dispatch]
+  );
+
   //clear Auth error
   const clearAuthError = useCallback(() => {
     dispatch(clearError());
@@ -96,8 +121,14 @@ export const useAuth = () => {
 
   return {
     //handling state
+    isAuthenticated,
+    role,
+    isAdmin,
+    isCustomer,
+    isManager,
     user: auth.user,
     token: auth.token,
+    resetToken: auth.resetToken,
     isLoading: auth.isLoading,
     error: auth.error,
     sessionExpiry: auth.sessionExpiry,
@@ -108,6 +139,8 @@ export const useAuth = () => {
     logout,
     updatePassword,
     sendForgotPassword,
+    sendVerifyToken,
+    sendResetPassword,
     clearAuthError,
     clearAuthState,
   };

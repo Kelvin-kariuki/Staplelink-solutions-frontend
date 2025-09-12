@@ -82,15 +82,16 @@ const authService = {
   },
 
   //validate password
-  validateResetToken: async (token: string): Promise<AxiosResponse<any>> => {
-    return await axios.get(`${API_URL}/auth/validate-reset-token/${token}`);
+  verifyResetToken: async (token: string): Promise<AxiosResponse<any>> => {
+    return await axios.get(`${API_URL}/verifyResetToken/${token}`);
   },
 
   //reset password
   resetPassword: async (
+    token: string,
     resetData: ResetPasswordData
   ): Promise<AxiosResponse<any>> => {
-    return await axios.post(`${API_URL}/auth/reset-password`, resetData);
+    return await axios.post(`${API_URL}/resetPassword/${token}`, resetData);
   },
 };
 

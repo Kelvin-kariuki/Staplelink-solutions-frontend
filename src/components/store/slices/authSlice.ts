@@ -9,6 +9,7 @@ import type {
   ForgotPasswordData,
   LoginCredentials,
   RegisterCredentials,
+  ResetPasswordData,
 } from "../user";
 import { currentAuthService } from "@/components/config/authConfig";
 
@@ -18,6 +19,7 @@ const initialState: AuthState = {
   isLoading: false,
   error: null,
   sessionExpiry: null,
+  resetToken: null,
 };
 
 export const registerUser = createAsyncThunk(
@@ -78,6 +80,35 @@ export const forgotPassword = createAsyncThunk(
   }
 );
 
+export const verifyResetToken = createAsyncThunk(
+  "auth/verifyResetToken",
+  async (token: string, { rejectWithValue }) => {
+    try {
+      const res = await currentAuthService.verifyResetToken(token);
+      return res.data.message;
+    } catch (err: any) {
+      return rejectWithValue(
+        err.response?.data?.message || "Invalid or expired token"
+      );
+    }
+  }
+);
+
+export const resetPassword = createAsyncThunk(
+  "auth/resetPassword",
+  async (
+    { token, data }: { token: string; data: ResetPasswordData },
+    { rejectWithValue }
+  ) => {
+    try {
+      const res = await currentAuthService.resetPassword(token, data);
+      return res.data;
+    } catch (err: any) {
+      return rejectWithValue(err.response?.data?.message || "Reset failed");
+    }
+  }
+);
+
 const authSlice = createSlice({
   name: "auth",
   initialState,
@@ -97,6 +128,9 @@ const authSlice = createSlice({
     logout(state) {
       state.user = null;
       state.token = null;
+    },
+    clearResetToken: (state) => {
+      state.resetToken = null;
     },
   },
   extraReducers: (builder) => {
@@ -176,10 +210,36 @@ const authSlice = createSlice({
       .addCase(forgotPassword.rejected, (state, action) => {
         state.isLoading = false;
         state.error = action.payload as string;
+      })
+      // Verify Token
+      .addCase(verifyResetToken.fulfilled, (state, action) => {
+        state.isLoading = false;
+        state.error = null;
+        state.resetToken = action.meta.arg;
+        console.log((state.resetToken = action.meta.arg));
+      })
+      .addCase(verifyResetToken.rejected, (state, action: any) => {
+        state.isLoading = false;
+        state.error = action.payload;
+      })
+      // Reset Password
+      .addCase(resetPassword.fulfilled, (state) => {
+        state.isLoading = false;
+        state.error = null;
+        state.resetToken = null;
+      })
+      .addCase(resetPassword.rejected, (state, action: any) => {
+        state.isLoading = false;
+        state.error = action.payload;
       });
   },
 });
 
-export const { clearError, clearAuth, setSessionExpiry, logout } =
-  authSlice.actions;
+export const {
+  clearError,
+  clearAuth,
+  setSessionExpiry,
+  logout,
+  clearResetToken,
+} = authSlice.actions;
 export default authSlice.reducer;

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, useNavigate } from "react-router-dom";
@@ -25,16 +25,19 @@ import {
   type ResetPasswordFormProps,
 } from "../Auth.types";
 import { ROUTES } from "@/components/routes/routeConstants";
+import { Eye, EyeOff } from "lucide-react";
 
 const ResetPasswordForm: React.FC<ResetPasswordFormProps> = ({
   onSubmit,
   isLoading,
 }) => {
   const navigate = useNavigate();
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const form = useForm<ResetPasswordFormData>({
     resolver: zodResolver(resetPasswordSchema),
-    defaultValues: { password: "", confirmPassword: "" },
+    defaultValues: { password: "", passwordConfirm: "" },
   });
 
   const handleSubmit = async (data: ResetPasswordFormData) => {
@@ -77,14 +80,29 @@ const ResetPasswordForm: React.FC<ResetPasswordFormProps> = ({
                     <FormLabel className="text-md leading-comfy">
                       New Password
                     </FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder="Enter your new password"
-                        type="password"
-                        disabled={isLoading}
-                        {...field}
-                      />
-                    </FormControl>
+                    <div className="relative">
+                      <FormControl>
+                        <Input
+                          placeholder="Enter your password"
+                          type={showPassword ? "text" : "password"}
+                          disabled={isLoading}
+                          {...field}
+                        />
+                      </FormControl>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="absolute right-2 top-1/2 -translate-y-1/2"
+                        onClick={() => setShowPassword((prev) => !prev)}
+                      >
+                        {showPassword ? (
+                          <EyeOff className="h-5 w-5" />
+                        ) : (
+                          <Eye className="h-5 w-5" />
+                        )}
+                      </Button>
+                    </div>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -93,20 +111,35 @@ const ResetPasswordForm: React.FC<ResetPasswordFormProps> = ({
               {/* Confirm Password Field */}
               <FormField
                 control={form.control}
-                name="confirmPassword"
+                name="passwordConfirm"
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel className="text-md leading-comfy">
                       Confirm Password
                     </FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder="Confirm your new password"
-                        type="password"
-                        disabled={isLoading}
-                        {...field}
-                      />
-                    </FormControl>
+                    <div className="relative">
+                      <FormControl>
+                        <Input
+                          placeholder="Confirm your password"
+                          type={showConfirmPassword ? "text" : "password"}
+                          disabled={isLoading}
+                          {...field}
+                        />
+                      </FormControl>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="absolute right-2 top-1/2 -translate-y-1/2"
+                        onClick={() => setShowConfirmPassword((prev) => !prev)}
+                      >
+                        {showConfirmPassword ? (
+                          <EyeOff className="h-5 w-5" />
+                        ) : (
+                          <Eye className="h-5 w-5" />
+                        )}
+                      </Button>
+                    </div>
                     <FormMessage />
                   </FormItem>
                 )}

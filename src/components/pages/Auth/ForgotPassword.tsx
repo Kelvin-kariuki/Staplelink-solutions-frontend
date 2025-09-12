@@ -1,36 +1,65 @@
-import React, { useState } from "react";
+import React, { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import type { ForgotPasswordFormData } from "./Auth.types";
 import { ROUTES } from "@/components/routes/routeConstants";
 import ForgotPasswordForm from "./forms/ForgotPasswordForm";
 import Logo from "@/components/layout/header/Logo";
 import { useTheme } from "@/components/contexts/ThemeContext";
+import { useAuth } from "@/components/hooks/useAuth";
+import { useAppDispatch } from "@/components/store/hooks";
+import {
+  clearError,
+  forgotPassword,
+} from "@/components/store/slices/authSlice";
+import { toast } from "sonner";
 
 const ForgotPassword: React.FC = () => {
   const navigate = useNavigate();
+  const dispatch = useAppDispatch();
   const { isDarkMode } = useTheme();
+  const { isLoading, error } = useAuth();
 
-  const [isLoading, setIsLoading] = useState(false);
+  // Clear error when component mounts
+  useEffect(() => {
+    if (error) {
+      dispatch(clearError());
+    }
+  }, [dispatch]);
 
-  const handleSignIn = async (data: ForgotPasswordFormData) => {
-    setIsLoading(true);
+  // Handle errors
+  useEffect(() => {
+    if (error) {
+      toast.error("Request Failed", {
+        description: error,
+      });
+    }
+  }, [error]);
 
+  const handleForgotPassword = async (data: ForgotPasswordFormData) => {
     try {
-      console.log("Forgetting Password for:", data);
-      //Make api call here
+      console.log("Requesting reset for:", data.email);
 
-      //simulate loading delay
-      await new Promise((resolve) => setTimeout(resolve, 1000));
+      const resultAction = await dispatch(
+        forgotPassword({ email: data.email })
+      );
 
-      //On succesful request, redirect to Validate Token
-      navigate(ROUTES.VALIDATE_TOKEN);
+      if (forgotPassword.fulfilled.match(resultAction)) {
+        toast.success("Reset Email Sent", {
+          description:
+            "We’ve sent a password reset link to your email. Please check your inbox.",
+        });
+        // Navigate to token validation page
+        navigate(ROUTES.VALIDATE_TOKEN);
+      } else if (forgotPassword.rejected.match(resultAction)) {
+        console.error("Forgot password failed:", resultAction.payload);
+        // Error toast handled by useEffect
+      }
     } catch (error) {
-      console.error("Forgot Password failed:", error);
-      //Handle error - show a toast notification
-    } finally {
-      setIsLoading(false);
+      console.error("Unexpected error during forgot password:", error);
+      toast.error("An unexpected error occurred. Please try again.");
     }
   };
+
   return (
     <div className="min-h-screen flex flex-col items-center justify-center px-4">
       <div
@@ -40,7 +69,10 @@ const ForgotPassword: React.FC = () => {
       >
         <Logo />
       </div>
-      <ForgotPasswordForm onSubmit={handleSignIn} isLoading={isLoading} />
+      <ForgotPasswordForm
+        onSubmit={handleForgotPassword}
+        isLoading={isLoading}
+      />
     </div>
   );
 };

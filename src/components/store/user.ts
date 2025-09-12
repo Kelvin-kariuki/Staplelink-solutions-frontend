@@ -29,6 +29,7 @@ export interface AuthState {
   isLoading: boolean;
   error: string | null;
   sessionExpiry: number | null;
+  resetToken?: string | null;
 }
 
 export interface LoginCredentials {
@@ -50,9 +51,8 @@ export interface ForgotPasswordData {
 }
 
 export interface ResetPasswordData {
-  token: string;
-  newPassword: string;
-  confirmPassword: string;
+  password: string;
+  passwordConfirm: string;
 }
 
 export interface UpdateProfileData {
@@ -65,5 +65,5 @@ export interface UpdateProfileData {
 export interface ChangePasswordData {
   currentPassword: string;
   newPassword: string;
-  confirmPassword: string;
+  passwordConfirm: string;
 }
