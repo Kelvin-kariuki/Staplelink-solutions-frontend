@@ -10,13 +10,13 @@ import ProductCategoryFilter from "./ProductCategoryFilter";
 import ProductSortFilter from "./ProductSortFilter";
 import { ROUTES } from "@/components/routes/routeConstants";
 import { useAuth } from "@/components/hooks/useAuth";
-import FormModal from "@/components/Reusable/FormModal";
-import NewProductForm from "../forms/NewProductForm";
 import type { NewProductFormData } from "../types";
 import { toast } from "sonner";
 import { useProductQuantity } from "@/components/hooks/useProductQuantity";
 import { useAppDispatch } from "@/components/store/hooks";
 import { addToCart } from "@/components/store/slices/cartSlice";
+import ProductDialog from "@/components/Reusable/ProductDialog";
+import NewProductForm from "../forms/NewProductForm";
 
 const ProductList: React.FC = () => {
   const { isDarkMode } = useTheme();
@@ -26,7 +26,7 @@ const ProductList: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [sortBy, setSortBy] = useState("name");
-  const [modalOpen, setModalOpen] = useState(false);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const categories = [
@@ -68,12 +68,12 @@ const ProductList: React.FC = () => {
     navigate(`${ROUTES.PRODUCTS_LIST}/${productId}`);
   };
 
-  const handleOpenModal = () => {
-    setModalOpen(true);
+  const handleOpenDialog = () => {
+    setIsDialogOpen(true);
   };
 
-  const handleCloseModal = () => {
-    setModalOpen(false);
+  const handleCloseDialog = () => {
+    setIsDialogOpen(false);
     setIsSubmitting(false);
   };
 
@@ -92,8 +92,8 @@ const ProductList: React.FC = () => {
         description: "Product has been added successfully",
       });
 
-      // Close modal
-      handleCloseModal();
+      // Close dialog
+      handleCloseDialog();
 
       // Optionally refresh the product list or add to local state
       // You might want to refetch products or update your state here
@@ -122,7 +122,7 @@ const ProductList: React.FC = () => {
           </h1>
           {isAdmin && (
             <Button
-              onClick={handleOpenModal}
+              onClick={handleOpenDialog}
               className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors flex items-center space-x-2"
             >
               <Plus size={16} />
@@ -155,7 +155,7 @@ const ProductList: React.FC = () => {
         {/* Products Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredProducts.map((product) => {
-            const { quantity, increment, decrement, isInCart } =
+            const { quantity, increment, decrement } =
               useProductQuantity(product.id);
 
             return (
@@ -189,19 +189,20 @@ const ProductList: React.FC = () => {
           </div>
         )}
       </div>
-      <FormModal
-        isOpen={modalOpen}
-        onClose={handleCloseModal}
+
+      {/* Add Product Dialog */}
+      <ProductDialog
+        isOpen={isDialogOpen}
+        onClose={handleCloseDialog}
         title="Add New Product"
-        onSubmit={() => handleSubmitProduct}
-        isLoading={isSubmitting}
+        maxWidth="2xl"
       >
         <NewProductForm
           onSubmit={handleSubmitProduct}
+          onCancel={handleCloseDialog}
           isLoading={isSubmitting}
-          title=""
         />
-      </FormModal>
+      </ProductDialog>
     </div>
   );
 };

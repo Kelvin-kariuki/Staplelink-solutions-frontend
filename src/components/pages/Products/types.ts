@@ -1,18 +1,44 @@
 import z from "zod";
 
+export interface ProductDimensions {
+  length: number;
+  width: number;
+  height: number;
+}
+
 export interface Product {
+  _id: string;
   id: string;
   name: string;
-  price: number;
   images: string[];
+  price: number;
+  priceDiscount?: number;
   category: string;
-  inStock: boolean;
-  subject: string;
+  summary: string;
   description: string;
-  rating: number;
+  ratingsAverage: number;
   reviews: number;
-  stock: number;
+  stockQuantity: number;
+  inStock: boolean;
+  dimensions: ProductDimensions;
+  warranty: string;
+  createdAt: string;
+  updatedAt: string;
 }
+
+export type NewProduct = {
+  name: string;
+  images: string[];
+  price: number;
+  category: string;
+  summary: string;
+  description: string;
+  ratingsAverage: number;
+  reviews: number;
+  stockQuantity: number;
+  dimensions: ProductDimensions;
+  warranty: string;
+};
 
 export const newProductSchema = z.object({
   name: z
@@ -38,11 +64,11 @@ export const newProductSchema = z.object({
     .min(0.01, "Price must be greater than 0")
     .max(999999.99, "Price must be less than 1,000,000")
     .multipleOf(0.01, "Price must have at most 2 decimal places"),
-  rating: z
+  ratingsAverage: z
     .number()
     .min(1, "Rating must be at least 1")
     .max(5, "Rating must be at most 5"),
-    // .default(1),
+  // .default(1),
   description: z
     .string()
     .min(1, "Description is required")
@@ -53,11 +79,14 @@ export const newProductSchema = z.object({
     .array(z.string().url("Invalid image URL"))
     .min(1, "At least one image is required")
     .max(10, "Maximum 10 images allowed"),
-  stock: z
+  stockQuantity: z
     .number()
     .int("Stock must be a whole number")
     .min(1, "Stock cannot be negative")
-    .max(99999, "Stock must be less than 100,000")
+    .max(99999, "Stock must be less than 100,000"),
+  width: z.number().min(0, "Width must be 0 or greater"),
+  height: z.number().min(0, "Height must be 0 or greater"),
+  length: z.number().min(0, "Length must be 0 or greater"),
 });
 
 export const updateProductSchema = newProductSchema.partial().extend({
@@ -95,15 +124,18 @@ export interface ProductResponse {
   message?: string;
 }
 
+export interface Pagination {
+  page: number; // current page number
+  limit: number; // items per page
+  total: number; // total items matching query
+  totalPages: number; // total pages
+}
+
 export interface ProductListResponse {
-  success: boolean;
-  data: Product[];
-  pagination?: {
-    page: number;
-    limit: number;
-    total: number;
-    totalPages: number;
-  };
+  status: "success" | "error";
+  results: number;
+  data: { documents: Product[] };
+  pagination?: Pagination;
   message?: string;
 }
 
