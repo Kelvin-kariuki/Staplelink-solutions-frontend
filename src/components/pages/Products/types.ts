@@ -53,11 +53,11 @@ export const newProductSchema = z.object({
     .min(2, "Category must be at least 2 characters")
     .max(50, "Category must be less than 50 characters")
     .trim(),
-  subject: z
+  summary: z
     .string()
-    .min(1, "Subject is required")
-    .min(2, "Subject must be at least 2 characters")
-    .max(100, "Subject must be less than 100 characters")
+    .min(1, "Summary is required")
+    .min(2, "Summary must be at least 2 characters")
+    .max(100, "Summary must be less than 100 characters")
     .trim(),
   price: z
     .number()
@@ -127,8 +127,9 @@ export interface ProductResponse {
 export interface Pagination {
   page: number; // current page number
   limit: number; // items per page
-  total: number; // total items matching query
-  totalPages: number; // total pages
+  totalPages: number; // total items matching query
+  totalDocuments: number; // total pages
+  count: number;
 }
 
 export interface ProductListResponse {

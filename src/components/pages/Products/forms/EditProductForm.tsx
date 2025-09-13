@@ -34,7 +34,7 @@ const EditProductForm: React.FC<CompactEditProductFormProps> = ({
     defaultValues: {
       name: "",
       category: "",
-      subject: "",
+      summary: "",
       price: 1,
       ratingsAverage: 1,
       description: "",
@@ -120,18 +120,16 @@ const EditProductForm: React.FC<CompactEditProductFormProps> = ({
               }`}
             >
               <option value="">Select category</option>
-              <option value="ETR Machines">ETR Machines</option>
-              <option value="POS Systems">POS Systems</option>
-              <option value="Receipt Printers">Receipt Printers</option>
-              <option value="Cash Registers">Cash Registers</option>
-              <option value="Barcode Scanners">Barcode Scanners</option>
-              <option value="Payment Terminals">Payment Terminals</option>
-              <option value="Office Equipment">Office Equipment</option>
-              <option value="Networking Equipment">Networking Equipment</option>
-              <option value="Computer Hardware">Computer Hardware</option>
-              <option value="Software Solutions">Software Solutions</option>
+              <option value="Electronics">Electronics</option>
+              <option value="Computers">Computers</option>
+              <option value="Printers">Printers</option>
               <option value="Accessories">Accessories</option>
-              <option value="Consumables">Consumables</option>
+              <option value="Software">Software</option>
+              <option value="Hardware">Hardware</option>
+              <option value="Mobile">Mobile</option>
+              <option value="Gaming">Gaming</option>
+              <option value="Audio">Audio</option>
+              <option value="Other">Other</option>
             </select>
             <ErrorMessage message={errors.category?.message} />
           </div>
@@ -157,13 +155,13 @@ const EditProductForm: React.FC<CompactEditProductFormProps> = ({
               Subject*
             </label>
             <textarea
-              {...register("subject")}
+              {...register("summary")}
               className={`w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors h-16 resize-none ${
-                errors.subject ? "border-red-500" : "border-gray-300"
+                errors.summary ? "border-red-500" : "border-gray-300"
               }`}
               placeholder="Brief product summary"
             />
-            <ErrorMessage message={errors.subject?.message} />
+            <ErrorMessage message={errors.summary?.message} />
           </div>
 
           <div className="md:col-span-2">

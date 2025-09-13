@@ -183,8 +183,13 @@ const ProductCard: React.FC<ProductCardProps> = ({
           </div>
 
           <div className="flex items-center justify-between mb-4">
-            <span className="text-2xl font-bold text-blue-600">
+            {/* <span className="text-2xl font-bold text-blue-600">
               KSh {product.price.toLocaleString()}
+            </span> */}
+            <span className="text-2xl font-bold text-blue-600">
+              {product.price
+                ? `KSh ${product.price?.toLocaleString()}`
+                : "Price Unavailable"}
             </span>
           </div>
 

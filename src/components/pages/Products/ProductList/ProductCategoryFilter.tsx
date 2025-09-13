@@ -25,13 +25,13 @@ const ProductCategoryFilter: React.FC<CategoryFilterProps> = ({
           <SelectValue placeholder="Select category" />
         </SelectTrigger>
         <SelectContent>
-          {categories.map((category) => (
+          {categories.map((cat) => (
             <SelectItem
-              key={category}
-              value={category}
+              key={cat}
+              value={cat}
               className="data-[state=checked]:text-blue-600 data-[state=checked]:bg-blue-50"
             >
-              {category}
+              {cat}
             </SelectItem>
           ))}
         </SelectContent>

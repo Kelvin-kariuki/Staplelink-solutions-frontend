@@ -1,8 +1,8 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Plus } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useTheme } from "@/components/contexts/ThemeContext";
-import { mockProducts } from "@/components/data/mockProducts";
+// import { mockProducts } from "@/components/data/mockProducts";
 import ProductCard from "./ProductCard";
 import { Button } from "@/components/ui/button";
 import ProductSearchFilter from "./ProductSearchFilter";
@@ -13,10 +13,43 @@ import { useAuth } from "@/components/hooks/useAuth";
 import type { NewProductFormData } from "../types";
 import { toast } from "sonner";
 import { useProductQuantity } from "@/components/hooks/useProductQuantity";
-import { useAppDispatch } from "@/components/store/hooks";
+import { useAppDispatch, useAppSelector } from "@/components/store/hooks";
 import { addToCart } from "@/components/store/slices/cartSlice";
 import ProductDialog from "@/components/Reusable/ProductDialog";
 import NewProductForm from "../forms/NewProductForm";
+import {
+  createProduct,
+  fetchProducts,
+} from "@/components/store/slices/productsSlice";
+
+// Separate component to handle individual product with hooks
+const ProductCardWithQuantity: React.FC<{
+  product: any;
+  isAdmin: boolean;
+  onViewProduct: (id: string) => void;
+  onEdit: (product: any) => void;
+  onDelete: (id: string) => void;
+}> = ({ product, isAdmin, onViewProduct, onEdit, onDelete }) => {
+  const dispatch = useAppDispatch();
+  const { quantity, increment, decrement } = useProductQuantity(product.id);
+
+  return (
+    <ProductCard
+      key={product.id}
+      product={product}
+      quantity={quantity}
+      onIncrement={increment}
+      onDecrement={decrement}
+      onAddToCart={() =>
+        dispatch(addToCart({ productId: product.id, quantity: 1 }))
+      }
+      showAdminControls={isAdmin}
+      onViewProduct={() => onViewProduct(product.id)}
+      onEdit={() => onEdit(product)}
+      onDelete={() => onDelete(product.id)}
+    />
+  );
+};
 
 const ProductList: React.FC = () => {
   const { isDarkMode } = useTheme();
@@ -29,16 +62,32 @@ const ProductList: React.FC = () => {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  const { products, filters, pagination, isLoading, error } = useAppSelector(
+    (state) => state.products
+  );
+
+  useEffect(() => {
+    dispatch(
+      fetchProducts({
+        ...filters,
+        page: pagination.page,
+        limit: pagination.limit,
+      })
+    );
+  }, [dispatch, filters, pagination.page, pagination.limit]);
+
   const categories = [
     "All",
-    ...Array.from(new Set(mockProducts.map((p) => p.category))),
+    ...Array.from(new Set(products.map((p) => p.category))),
   ];
 
-  const filteredProducts = mockProducts
+  const filteredProducts = products
     .filter((product) => {
+      const name = product.name ?? "";
+      const description = product.description ?? "";
       const matchesSearch =
-        product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        product.description.toLowerCase().includes(searchTerm.toLowerCase());
+        name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        description.toLowerCase().includes(searchTerm.toLowerCase());
       const matchesCategory =
         selectedCategory === "All" || product.category === selectedCategory;
       return matchesSearch && matchesCategory;
@@ -48,9 +97,9 @@ const ProductList: React.FC = () => {
         case "price":
           return a.price - b.price;
         case "popularity":
-          return b.reviews - a.reviews;
+          return (b.reviews ?? 0) - (a.reviews ?? 0);
         default:
-          return a.name.localeCompare(b.name);
+          return (a.name ?? "").localeCompare(b.name ?? "");
       }
     });
 
@@ -79,28 +128,13 @@ const ProductList: React.FC = () => {
 
   const handleSubmitProduct = async (data: NewProductFormData) => {
     setIsSubmitting(true);
-
     try {
-      // Simulate API call
-      await new Promise((resolve) => setTimeout(resolve, 2000));
-
-      // Here you would typically make an API call to save the product
-      console.log("Submitting product:", data);
-
-      // Show success message
-      toast.success("Success!", {
-        description: "Product has been added successfully",
-      });
-
-      // Close dialog
+      await dispatch(createProduct(data)).unwrap();
+      toast.success("Product has been added successfully");
       handleCloseDialog();
-
-      // Optionally refresh the product list or add to local state
-      // You might want to refetch products or update your state here
-    } catch (error) {
-      toast.error("Error", {
-        description: "Failed to add product. Please try again.",
-      });
+    } catch (err: any) {
+      toast.error("Failed to add product", { description: err });
+    } finally {
       setIsSubmitting(false);
     }
   };
@@ -154,27 +188,16 @@ const ProductList: React.FC = () => {
 
         {/* Products Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredProducts.map((product) => {
-            const { quantity, increment, decrement } =
-              useProductQuantity(product.id);
-
-            return (
-              <ProductCard
-                key={product.id}
-                product={product}
-                quantity={quantity}
-                onIncrement={increment}
-                onDecrement={decrement}
-                onAddToCart={() =>
-                  dispatch(addToCart({ productId: product.id, quantity: 1 }))
-                }
-                showAdminControls={isAdmin}
-                onViewProduct={() => handleViewProduct(product.id)}
-                onEdit={() => handleEdit(product)}
-                onDelete={() => handleDelete(product.id)}
-              />
-            );
-          })}
+          {filteredProducts.map((product) => (
+            <ProductCardWithQuantity
+              key={product.id}
+              product={product}
+              isAdmin={isAdmin}
+              onViewProduct={handleViewProduct}
+              onEdit={handleEdit}
+              onDelete={handleDelete}
+            />
+          ))}
         </div>
 
         {filteredProducts.length === 0 && (

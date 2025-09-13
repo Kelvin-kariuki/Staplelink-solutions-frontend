@@ -14,6 +14,7 @@ import storageSession from "redux-persist/lib/storage/session";
 import { combineReducers } from "@reduxjs/toolkit";
 import authReducer from "./slices/authSlice";
 import cartSliceReducer from "./slices/cartSlice";
+import productSliceReducer from "./slices/productsSlice";
 
 const dualStorage = {
   getItem: async (key: string): Promise<string | null> => {
@@ -71,6 +72,7 @@ const cartPersistConfig = {
 const rootReducer = combineReducers({
   auth: persistReducer(authPersistConfig, authReducer),
   cart: persistReducer(cartPersistConfig, cartSliceReducer),
+  products: productSliceReducer,
 });
 
 export const store = configureStore({
