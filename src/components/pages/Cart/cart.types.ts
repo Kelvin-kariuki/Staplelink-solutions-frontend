@@ -10,17 +10,29 @@ export interface Product {
   reviews?: number;
 }
 
-// export interface CartItem extends Product {
-//   quantity: number;
-// }
+export interface CartProduct {
+  id: string;
+  name: string;
+  images?: string[];
+  price: number;
+  priceDiscount?: number;
+  inStock: boolean;
+  stockQuantity: number;
+}
 
 export type CartItem = {
   id: string;
-  name: string;
+  product: CartProduct;
   price: number;
   quantity: number;
-  image: string;
+  priceDiscount?: number;
 };
+
+export interface Cart {
+  items: CartItem[];
+  subTotal: number;
+  totalItems: number;
+}
 
 export interface CheckoutModalProps {
   isOpen: boolean;

@@ -5,30 +5,28 @@ import { Link } from "react-router-dom";
 import { ROUTES } from "@/components/routes/routeConstants";
 import { useAppDispatch, useAppSelector } from "@/components/store/hooks";
 import {
-  decrement,
-  increment,
   removeFromCart,
+  updateCartItem,
 } from "@/components/store/slices/cartSlice";
-import {
-  selectCartItemCount,
-  selectCartItems,
-  selectCartTotal,
-} from "@/components/store/selectors/cartSelectors";
 
 const CartPage: React.FC = () => {
   const [showCheckout, setShowCheckout] = useState(false);
   const dispatch = useAppDispatch();
 
-  const cartItems = useAppSelector(selectCartItems);
-  const cartTotal = useAppSelector(selectCartTotal);
-  const itemCount = useAppSelector(selectCartItemCount);
+  const cart = useAppSelector((state) => state.cart.cart);
+  const cartItems = cart?.items ?? [];
 
-  const handleIncreaseQuantity = (id: string) => {
-    dispatch(increment(id));
+  const handleIncreaseQuantity = (itemId: string, currentQty: number) => {
+    dispatch(updateCartItem({ itemId, quantity: currentQty + 1 }));
   };
 
-  const handleDecreaseQuantity = (id: string) => {
-    dispatch(decrement(id));
+  const handleDecreaseQuantity = (itemId: string, currentQty: number) => {
+    if (currentQty > 1) {
+      dispatch(updateCartItem({ itemId, quantity: currentQty - 1 }));
+    } else {
+      // Optionally remove item if quantity reaches 0
+      dispatch(removeFromCart(itemId));
+    }
   };
 
   const handleDeleteFromCart = (id: string) => {
@@ -39,6 +37,15 @@ const CartPage: React.FC = () => {
     // Handle successful checkout
     alert("Order placed successfully!");
   };
+
+  const cartTotal = cartItems.reduce(
+    (acc, item) => {
+      acc.subTotal += item.price * item.quantity;
+      acc.totalItems += item.quantity;
+      return acc;
+    },
+    { subTotal: 0, totalItems: 0 }
+  );
 
   if (cartItems.length === 0) {
     return (
@@ -83,13 +90,13 @@ const CartPage: React.FC = () => {
                 <div className="block sm:hidden">
                   <div className="flex items-start space-x-3 mb-3">
                     <img
-                      src={item.image}
-                      alt={item.name}
+                      src={item.product.images?.[0]}
+                      alt={item.product.name}
                       className="w-16 h-16 object-cover rounded-lg flex-shrink-0"
                     />
                     <div className="flex-1 min-w-0">
                       <h3 className="text-base font-semibold text-gray-900 dark:text-white leading-tight">
-                        {item.name}
+                        {item.product.name}
                       </h3>
                       <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
                         KSh {item.price.toLocaleString()}
@@ -105,7 +112,9 @@ const CartPage: React.FC = () => {
                   <div className="flex items-center justify-between">
                     <div className="flex items-center space-x-3">
                       <button
-                        onClick={() => handleDecreaseQuantity(item.id)}
+                        onClick={() =>
+                          handleDecreaseQuantity(item.id, item.quantity)
+                        }
                         className="p-2 cursor-pointer rounded-full hover:bg-gray-100 dark:hover:bg-gray-700"
                       >
                         <Minus className="w-4 h-4" />
@@ -114,7 +123,9 @@ const CartPage: React.FC = () => {
                         {item.quantity}
                       </span>
                       <button
-                        onClick={() => handleIncreaseQuantity(item.id)}
+                        onClick={() =>
+                          handleIncreaseQuantity(item.id, item.quantity)
+                        }
                         className="p-2 cursor-pointer rounded-full hover:bg-gray-100 dark:hover:bg-gray-700"
                       >
                         <Plus className="w-4 h-4" />
@@ -131,13 +142,13 @@ const CartPage: React.FC = () => {
                 {/* Desktop Layout */}
                 <div className="hidden sm:flex items-center space-x-4">
                   <img
-                    src={item.image}
-                    alt={item.name}
+                    src={item.product.images?.[0]}
+                    alt={item.product.name}
                     className="w-20 h-20 object-cover rounded-lg"
                   />
                   <div className="flex-1">
                     <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
-                      {item.name}
+                      {item.product.name}
                     </h3>
                     <p className="text-gray-600 dark:text-gray-400">
                       KSh {item.price.toLocaleString()}
@@ -145,7 +156,9 @@ const CartPage: React.FC = () => {
                   </div>
                   <div className="flex items-center space-x-3">
                     <button
-                      onClick={() => handleDecreaseQuantity(item.id)}
+                      onClick={() =>
+                        handleDecreaseQuantity(item.id, item.quantity)
+                      }
                       className="p-1 cursor-pointer rounded-full hover:bg-gray-100 dark:hover:bg-gray-700"
                     >
                       <Minus className="w-4 h-4" />
@@ -154,7 +167,9 @@ const CartPage: React.FC = () => {
                       {item.quantity}
                     </span>
                     <button
-                      onClick={() => handleIncreaseQuantity(item.id)}
+                      onClick={() =>
+                        handleIncreaseQuantity(item.id, item.quantity)
+                      }
                       className="p-1 cursor-pointer rounded-full hover:bg-gray-100 dark:hover:bg-gray-700"
                     >
                       <Plus className="w-4 h-4" />
@@ -182,11 +197,10 @@ const CartPage: React.FC = () => {
             <div className="block sm:hidden">
               <div className="mb-4">
                 <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">
-                  Total Items:{" "}
-                  {cartItems.reduce((sum, item) => sum + item.quantity, 0)}
+                  Total Items: {cartTotal.totalItems}
                 </p>
                 <p className="text-xl font-bold text-gray-900 dark:text-white">
-                  Total: KSh {cartTotal.toLocaleString()}
+                  Total: KSh {cartTotal.subTotal.toLocaleString()}
                 </p>
               </div>
               <div className="space-y-3">
@@ -209,11 +223,10 @@ const CartPage: React.FC = () => {
             <div className="hidden sm:flex items-center justify-between">
               <div>
                 <p className="text-gray-600 dark:text-gray-400">
-                  Total Items:{" "}
-                  {cartItems.reduce((sum, item) => sum + item.quantity, 0)}
+                  Total Items: {cartTotal.totalItems}
                 </p>
                 <p className="text-2xl font-bold text-gray-900 dark:text-white">
-                  Total: KSh {cartTotal.toLocaleString()}
+                  Total: KSh {cartTotal.subTotal.toLocaleString()}
                 </p>
               </div>
               <div className="flex space-x-4">
@@ -239,7 +252,7 @@ const CartPage: React.FC = () => {
           isOpen={showCheckout}
           onClose={() => setShowCheckout(false)}
           cartItems={cartItems}
-          total={itemCount}
+          total={cartTotal.subTotal}
           onCheckoutComplete={handleCheckoutComplete}
         />
       </div>

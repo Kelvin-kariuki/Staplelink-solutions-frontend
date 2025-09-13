@@ -13,11 +13,12 @@ import storage from "redux-persist/lib/storage";
 import storageSession from "redux-persist/lib/storage/session";
 import { combineReducers } from "@reduxjs/toolkit";
 import authReducer from "./slices/authSlice";
+import cartSliceReducer from "./slices/cartSlice";
 
 const dualStorage = {
   getItem: async (key: string): Promise<string | null> => {
     try {
-      // Try localStorage first, then sessionStorage as fallback
+      // Try localStorage first, then sessionStorage as fallback.
       const localItem = await storage.getItem(key);
       if (localItem) return localItem;
 
@@ -60,9 +61,16 @@ const authPersistConfig = {
   blacklist: ["isLoading", "error"], // don't persist transient states.
 };
 
+const cartPersistConfig = {
+  key: "cart",
+  storage, // localStorage.
+  whitelist: ["cart"], // only keep cart items.
+};
+
 // Combine all reducers.
 const rootReducer = combineReducers({
   auth: persistReducer(authPersistConfig, authReducer),
+  cart: persistReducer(cartPersistConfig, cartSliceReducer),
 });
 
 export const store = configureStore({

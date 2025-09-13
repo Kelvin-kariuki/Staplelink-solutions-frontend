@@ -1,19 +1,32 @@
-import type { RootState } from "../store";
+// import type { CartState } from "../slices/cartSlice";
 
-export const selectCartItems = (state: RootState) => state.cart.items;
-export const selectCartTotal = (state: RootState) => state.cart.total;
-export const selectCartItemCount = (state: RootState) => state.cart.itemCount;
-export const selectCartIsLoading = (state: RootState) => state.cart.isLoading;
-export const selectCartError = (state: RootState) => state.cart.error;
+// // Selector functions now take the slice state directly
+// export const selectCart = (state: { cart: CartState }) => state.cart.cart;
 
-// Check if item is in cart
-export const selectIsItemInCart = (state: RootState, itemId: string) =>
-  state.cart.items.some((item) => item.id === itemId);
+// export const selectCartItems = (state: { cart: CartState }) =>
+//   state.cart.cart?.items ?? [];
 
-// Get specific item from cart
-export const selectCartItem = (state: RootState, itemId: string) =>
-  state.cart.items.find((item) => item.id === itemId);
+// export const selectCartTotals = (state: { cart: CartState }) => ({
+//   subTotal: state.cart.cart?.subTotal ?? 0,
+//   totalItems: state.cart.cart?.totalItems ?? 0,
+// });
 
-// Get quantity of specific item in cart (0 if not in cart)
-export const selectCartItemQuantity = (state: RootState, itemId: string) =>
-  state.cart.items.find((item) => item.id === itemId)?.quantity || 0;
+// export const selectCartIsLoading = (state: { cart: CartState }) =>
+//   state.cart.isLoading;
+
+// export const selectCartError = (state: { cart: CartState }) => state.cart.error;
+
+// export const selectCartItemQuantity = (
+//   state: { cart: CartState },
+//   productId: string
+// ) => {
+//   const item = state.cart.cart?.items.find((i) => i.id === productId);
+//   return item?.quantity ?? 0;
+// };
+
+// export const selectIsItemInCart = (
+//   state: { cart: CartState },
+//   productId: string
+// ) => {
+//   return state.cart.cart?.items.some((i) => i.id === productId) ?? false;
+// };

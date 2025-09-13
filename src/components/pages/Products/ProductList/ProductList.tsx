@@ -14,11 +14,15 @@ import FormModal from "@/components/Reusable/FormModal";
 import NewProductForm from "../forms/NewProductForm";
 import type { NewProductFormData } from "../types";
 import { toast } from "sonner";
+import { useProductQuantity } from "@/components/hooks/useProductQuantity";
+import { useAppDispatch } from "@/components/store/hooks";
+import { addToCart } from "@/components/store/slices/cartSlice";
 
 const ProductList: React.FC = () => {
   const { isDarkMode } = useTheme();
   const { isAdmin } = useAuth();
   const navigate = useNavigate();
+  const dispatch = useAppDispatch();
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [sortBy, setSortBy] = useState("name");
@@ -150,16 +154,27 @@ const ProductList: React.FC = () => {
 
         {/* Products Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredProducts.map((product) => (
-            <ProductCard
-              key={product.id}
-              product={product}
-              showAdminControls={isAdmin}
-              onViewProduct={() => handleViewProduct(product.id)}
-              onEdit={handleEdit}
-              onDelete={handleDelete}
-            />
-          ))}
+          {filteredProducts.map((product) => {
+            const { quantity, increment, decrement, isInCart } =
+              useProductQuantity(product.id);
+
+            return (
+              <ProductCard
+                key={product.id}
+                product={product}
+                quantity={quantity}
+                onIncrement={increment}
+                onDecrement={decrement}
+                onAddToCart={() =>
+                  dispatch(addToCart({ productId: product.id, quantity: 1 }))
+                }
+                showAdminControls={isAdmin}
+                onViewProduct={() => handleViewProduct(product.id)}
+                onEdit={() => handleEdit(product)}
+                onDelete={() => handleDelete(product.id)}
+              />
+            );
+          })}
         </div>
 
         {filteredProducts.length === 0 && (

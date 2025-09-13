@@ -1,9 +1,8 @@
 import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import { mockProducts } from "@/components/data/mockProducts";
-import { increment, decrement } from "../store/slices/cartSlice";
+import { updateCartItem } from "../store/slices/cartSlice";
 import { useAppDispatch, useAppSelector } from "../store/hooks";
-import { selectCartItemQuantity, selectIsItemInCart } from "../store/selectors/cartSelectors";
 
 export const useProductDetails = (propProductId?: string) => {
   const [product, setProduct] = useState<any>(null);
@@ -14,10 +13,12 @@ export const useProductDetails = (propProductId?: string) => {
 
   const dispatch = useAppDispatch();
   const productId = searchParams.get("id") || propProductId;
-  
+
   // Get cart state
-  const cartQuantity = useAppSelector(state => selectCartItemQuantity(state, productId || ''));
-  const isInCart = useAppSelector(state => selectIsItemInCart(state, productId || ''));
+  const cart = useAppSelector((state) => state.cart.cart);
+  const cartQuantity =
+    cart?.items.find((i) => i.id === productId)?.quantity ?? 0;
+  const isInCart = cart?.items.some((i) => i.id === productId) ?? false;
 
   useEffect(() => {
     if (productId) {
@@ -29,11 +30,11 @@ export const useProductDetails = (propProductId?: string) => {
   const handleIncrementQuantity = () => {
     if (productId) {
       if (isInCart) {
-        // If in cart, use Redux action
-        dispatch(increment(productId));
+        dispatch(
+          updateCartItem({ itemId: productId, quantity: cartQuantity + 1 })
+        );
       } else {
-        // If not in cart, use local state
-        setLocalQuantity(prev => prev + 1);
+        setLocalQuantity((prev) => prev + 1);
       }
     }
   };
@@ -41,11 +42,14 @@ export const useProductDetails = (propProductId?: string) => {
   const handleDecrementQuantity = () => {
     if (productId) {
       if (isInCart) {
-        // If in cart, use Redux action
-        dispatch(decrement(productId));
+        dispatch(
+          updateCartItem({
+            itemId: productId,
+            quantity: Math.max(1, cartQuantity - 1),
+          })
+        );
       } else {
-        // If not in cart, use local state
-        setLocalQuantity(prev => Math.max(1, prev - 1));
+        setLocalQuantity((prev) => Math.max(1, prev - 1));
       }
     }
   };

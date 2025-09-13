@@ -11,13 +11,8 @@ import { QuantitySelector } from "./QuantitySelector";
 import { ProductHeader } from "./ProductHeader";
 import { ProductImageGallery } from "./ProductImageGallery";
 import { useProductDetails } from "@/components/hooks/useProductDetails";
-import type { CartItem } from "../../Cart/cart.types";
 import { useAppDispatch, useAppSelector } from "@/components/store/hooks";
-import { addToCart, setError } from "@/components/store/slices/cartSlice";
-import {
-  selectCartIsLoading,
-  selectIsItemInCart,
-} from "@/components/store/selectors/cartSelectors";
+import { addToCart } from "@/components/store/slices/cartSlice";
 import { useAuth } from "@/components/hooks/useAuth";
 import { toast } from "sonner";
 import DeleteModal from "@/components/Reusable/DeleteModal";
@@ -29,10 +24,11 @@ const ProductDetails: React.FC = ({}) => {
   const dispatch = useAppDispatch();
 
   const { productId } = useParams<{ productId: string }>();
-  const isLoading = useAppSelector(selectCartIsLoading);
-  const isItemInCart = useAppSelector((state) =>
-    selectIsItemInCart(state, productId || "")
-  );
+  const cart = useAppSelector((state) => state.cart.cart);
+  const cartItems = cart?.items ?? [];
+  const isItemInCart = productId
+    ? cartItems.some((item) => item.product.id === productId)
+    : false;
   const [modalOpen, setModalOpen] = useState(false);
   const [deleteModal, setDeleteModal] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -80,20 +76,12 @@ const ProductDetails: React.FC = ({}) => {
       console.warn("error", "Product is out of stock");
       return;
     }
-    const cartItem: CartItem = {
-      id: product.id,
-      name: product.name,
-      price: product.price,
-      image: product.image,
-      quantity,
-    };
-
     try {
-      dispatch(addToCart(cartItem));
+      dispatch(addToCart({ productId: product.id, quantity }));
       // You can add toast notification here
       console.log("success", "Product added to cart");
     } catch (error) {
-      dispatch(setError("Failed to add item to cart"));
+      toast.error("Failed to add item to cart");
       console.error("Error adding to cart:", error);
     }
   };
@@ -190,7 +178,7 @@ const ProductDetails: React.FC = ({}) => {
                 onConfirmDelete={handleConfirmDelete}
                 onCloseDeleteModal={handleCloseDeleteModal}
                 isAdmin={isAdmin}
-                isLoading={isLoading}
+                isLoading={false}
                 isItemInCart={isItemInCart}
               />
             </div>

@@ -17,7 +17,7 @@ import {
   resetPassword,
   verifyResetToken,
 } from "../store/slices/authSlice";
-import { syncUserCart, clearCartAndUser } from "../store/slices/cartSlice";
+import { syncUserCart, clearCartState } from "../store/slices/cartSlice";
 
 export const useAuth = () => {
   const dispatch = useAppDispatch();
@@ -38,7 +38,7 @@ export const useAuth = () => {
         registerUser.fulfilled.match(result) &&
         result.payload?.data?.user?.id
       ) {
-        dispatch(clearCartAndUser());
+        dispatch(clearCartState());
         await dispatch(syncUserCart(result.payload.data.user.id));
       }
       return result;
@@ -63,7 +63,7 @@ export const useAuth = () => {
   const logout = useCallback(async () => {
     try {
       // Clear cart and user data.
-      dispatch(clearCartAndUser());
+      dispatch(clearCartState());
       // Clear auth state.
       dispatch(clearAuth());
 
@@ -71,7 +71,7 @@ export const useAuth = () => {
     } catch (error) {
       console.error("Logout error:", error);
       // Still clear local state even if API call fails.
-      dispatch(clearCartAndUser());
+      dispatch(clearCartState());
       dispatch(clearAuth());
       return { success: false, error };
     }
@@ -116,7 +116,7 @@ export const useAuth = () => {
 
   //clear Auth State
   const clearAuthState = useCallback(() => {
-    dispatch(clearCartAndUser());
+    dispatch(clearCartState());
   }, [dispatch]);
 
   return {

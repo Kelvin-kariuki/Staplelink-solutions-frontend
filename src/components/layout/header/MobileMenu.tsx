@@ -3,7 +3,6 @@ import { ShoppingCart, User } from "lucide-react";
 import { Link } from "react-router-dom";
 import { ROUTES } from "@/components/routes/routeConstants";
 import { useAppSelector } from "@/components/store/hooks";
-import { selectCartItems } from "@/components/store/selectors/cartSelectors";
 import { useAuth } from "@/components/hooks/useAuth";
 import { useTheme } from "@/components/contexts/ThemeContext";
 
@@ -19,8 +18,10 @@ const MobileView: React.FC<MobileViewProps> = ({
   isAuthenticated,
 }) => {
   const { isDarkMode } = useTheme();
-  // const itemCount = useAppSelector(selectCartItems);
   const { user, logout } = useAuth();
+  const cart = useAppSelector((state) => state.cart.cart);
+  const cartItems = cart?.items ?? [];
+  const itemCount = cartItems.length;
 
   const handleLogout = () => {
     logout();
@@ -110,22 +111,22 @@ const MobileView: React.FC<MobileViewProps> = ({
           >
             <div className="relative">
               <ShoppingCart className="h-5 w-5" />
-              {/* {itemCount.length > 0 && (
+              {itemCount > 0 && (
                 <span className="absolute -top-2 -right-2 bg-blue-600 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-medium">
-                  {itemCount.length}
+                  {itemCount}
                 </span>
-              )} */}
+              )}
             </div>
             <span>Cart</span>
-            {/* {itemCount.length > 0 && (
+            {itemCount > 0 && (
               <span
                 className={`ml-auto text-sm ${
                   isDarkMode ? "text-gray-400" : "text-gray-500"
                 }`}
               >
-                {itemCount.length} items
+                {itemCount} items
               </span>
-            )} */}
+            )}
           </Link>
         </div>
 

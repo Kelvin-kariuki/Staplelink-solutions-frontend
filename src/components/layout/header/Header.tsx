@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Menu, X, ShoppingCart, User, Moon, Sun } from "lucide-react";
 import { ROUTES } from "@/components/routes/routeConstants";
@@ -15,17 +15,41 @@ import { useTheme } from "@/components/contexts/ThemeContext";
 import MobileMenu from "./MobileMenu";
 import Logo from "./Logo";
 import { useAuth } from "@/components/hooks/useAuth";
+import { useAppDispatch, useAppSelector } from "@/components/store/hooks";
+import { fetchCart } from "@/components/store/slices/cartSlice";
 
 const Header: React.FC = () => {
   const { isDarkMode, toggleTheme } = useTheme();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const { isAuthenticated, user, logout } = useAuth();
+  const { isAuthenticated, user, logout, token } = useAuth();
 
   const location = useLocation();
+  const dispatch = useAppDispatch();
 
   const isActive = (path: string) => location.pathname === path;
 
-  // const itemCount = useAppSelector(selectCartItems);
+  const cart = useAppSelector((state) => state.cart.cart);
+  const cartItems = cart?.items ?? [];
+  const itemCount = cartItems.length;
+
+  // Fetch cart whenever user logs in
+  useEffect(() => {
+    if (user && token) {
+      console.log("User logged in, fetching cart...");
+      dispatch(fetchCart());
+    }
+  }, [user, token, dispatch]);
+
+  // Log cart changes for debugging
+  useEffect(() => {
+    console.log("Header cart data", cart);
+  }, [cart]);
+
+  useEffect(() => {
+    if (isAuthenticated && cartItems.length === 0) {
+      dispatch(fetchCart());
+    }
+  }, [isAuthenticated, dispatch, cartItems.length]);
 
   const navLinkClass = (path: string) => {
     return `px-3 py-2 rounded-md text-md leading-comfy font-semibold transition-colors ${
@@ -123,11 +147,11 @@ const Header: React.FC = () => {
                 className="hidden md:block relative p-2 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors duration-200"
               >
                 <ShoppingCart className="h-5 w-5" />
-                {/* {itemCount.length > 0 && (
+                {itemCount > 0 && (
                   <span className="absolute -top-1 -right-1 bg-blue-600 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
-                    {itemCount.length}
+                    {itemCount}
                   </span>
-                )} */}
+                )}
               </Link>
 
               {/* User Auth - Desktop Only */}

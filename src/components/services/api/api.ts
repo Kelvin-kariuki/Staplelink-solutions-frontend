@@ -1,19 +1,21 @@
 import axios from "axios";
 
-const API_URL = "http:localhost:8000/api";
+const API_URL = "http://localhost:8000/api/v1";
 
 const api = axios.create({
   baseURL: API_URL,
-  headers: {
-    "Content-Type": "application/json",
-  },
 });
 
-// Request interceptor - inject token if exists.
-api.interceptors.request.use((config) => {
-  const token = localStorage.getItem("token"); // or Redux selector later
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
+api.interceptors.request.use(async (config) => {
+  try {
+    // Dynamic import works in browser and avoids circular dependency.
+    const { store } = await import("@/components/store/store");
+    const token = store.getState().auth?.token;
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+  } catch (error) {
+    console.warn("Could not access store for token:", error);
   }
   return config;
 });
