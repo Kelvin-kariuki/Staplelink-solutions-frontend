@@ -28,66 +28,95 @@ export interface Product {
 
 export type NewProduct = {
   name: string;
-  images: string[];
+  images: File[];
   price: number;
+  priceDiscount?: number;
   category: string;
   summary: string;
   description: string;
   ratingsAverage: number;
   reviews: number;
   stockQuantity: number;
-  dimensions: ProductDimensions;
-  warranty: string;
+  dimensions?: ProductDimensions;
+  warranty?: string;
 };
 
-export const newProductSchema = z.object({
-  name: z
-    .string()
-    .min(1, "Product name is required")
-    .min(2, "Product name must be at least 2 characters")
-    .max(100, "Product name must be less than 100 characters")
-    .trim(),
-  category: z
-    .string()
-    .min(1, "Category is required")
-    .min(2, "Category must be at least 2 characters")
-    .max(50, "Category must be less than 50 characters")
-    .trim(),
-  summary: z
-    .string()
-    .min(1, "Summary is required")
-    .min(2, "Summary must be at least 2 characters")
-    .max(100, "Summary must be less than 100 characters")
-    .trim(),
-  price: z
-    .number()
-    .min(0.01, "Price must be greater than 0")
-    .max(999999.99, "Price must be less than 1,000,000")
-    .multipleOf(0.01, "Price must have at most 2 decimal places"),
-  ratingsAverage: z
-    .number()
-    .min(1, "Rating must be at least 1")
-    .max(5, "Rating must be at most 5"),
-  // .default(1),
-  description: z
-    .string()
-    .min(1, "Description is required")
-    .min(10, "Description must be at least 10 characters")
-    .max(1000, "Description must be less than 1000 characters")
-    .trim(),
-  images: z
-    .array(z.string().url("Invalid image URL"))
-    .min(1, "At least one image is required")
-    .max(10, "Maximum 10 images allowed"),
-  stockQuantity: z
-    .number()
-    .int("Stock must be a whole number")
-    .min(1, "Stock cannot be negative")
-    .max(99999, "Stock must be less than 100,000"),
-  width: z.number().min(0, "Width must be 0 or greater"),
-  height: z.number().min(0, "Height must be 0 or greater"),
-  length: z.number().min(0, "Length must be 0 or greater"),
-});
+const fileValidation = z
+  .instanceof(File)
+  .refine((file) => file.size <= 5 * 1024 * 1024, {
+    message: "File size must be less than 5MB",
+  })
+  .refine((file) => file.type.startsWith("image/"), {
+    message: "File must be an image",
+  });
+
+export const newProductSchema = z
+  .object({
+    name: z
+      .string()
+      .min(1, "Product name is required")
+      .max(100, "Product name must be less than 100 characters"),
+
+    images: z
+      .array(fileValidation)
+      .min(1, "At least one image is required")
+      .max(10, "Maximum 10 images allowed"),
+
+    price: z.number().min(1, "Price must be greater than 0"),
+
+    priceDiscount: z.number().min(0, "Discount cannot be negative").optional(),
+
+    category: z.enum(
+      [
+        "Printers",
+        "POS Systems",
+        "CCTV Cameras",
+        "ETR Machines",
+        "Computer Accessories",
+        "Monitors",
+      ],
+      {
+        required_error: "Please select a category",
+      }
+    ),
+
+    summary: z
+      .string()
+      .min(1, "Summary is required")
+      .max(200, "Summary must be less than 200 characters"),
+
+    description: z
+      .string()
+      .min(1, "Description is required")
+      .max(1000, "Description must be less than 1000 characters"),
+
+    ratingsAverage: z
+      .number()
+      .min(1, "Rating must be at least 1")
+      .max(5, "Rating cannot exceed 5"),
+
+    stockQuantity: z.number().min(1, "Stock quantity must be at least 1"),
+
+    width: z.number().min(0, "Width cannot be negative").optional(),
+
+    height: z.number().min(0, "Height cannot be negative").optional(),
+
+    length: z.number().min(0, "Length cannot be negative").optional(),
+
+    warranty: z.string().optional(),
+  })
+  .refine(
+    (data) => {
+      if (data.priceDiscount && data.priceDiscount >= data.price) {
+        return false;
+      }
+      return true;
+    },
+    {
+      message: "Discount price must be less than regular price",
+      path: ["priceDiscount"],
+    }
+  );
 
 export const updateProductSchema = newProductSchema.partial().extend({
   id: z.string().min(1, "Product ID is required"),

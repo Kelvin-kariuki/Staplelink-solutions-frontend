@@ -39,6 +39,19 @@ const ProductCard: React.FC<ProductCardProps> = ({
   const [deleteModal, setDeleteModal] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
+  console.log("product-to-be-rendered", product);
+  const getImageUrl = (imageName: string) => {
+    const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
+    return `${API_URL}/public/img/products/${imageName}`;
+  };
+
+  const getPrimaryImageUrl = () => {
+    if (product.images && product.images.length > 0) {
+      return getImageUrl(product.images[0]);
+    }
+    return undefined;
+  };
+
   const handleAddToCart = () => {
     if (!product.inStock) {
       toast.error("Product is out of stock");
@@ -110,6 +123,8 @@ const ProductCard: React.FC<ProductCardProps> = ({
     }
   };
 
+  const primaryImage = getPrimaryImageUrl();
+
   return (
     <>
       <div
@@ -121,7 +136,7 @@ const ProductCard: React.FC<ProductCardProps> = ({
       >
         <div className="relative">
           <img
-            src={product.name}
+            src={primaryImage}
             alt={product.name}
             className="w-full h-48 object-cover"
           />

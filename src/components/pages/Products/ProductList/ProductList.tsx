@@ -2,7 +2,6 @@ import React, { useEffect, useState } from "react";
 import { Plus } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useTheme } from "@/components/contexts/ThemeContext";
-// import { mockProducts } from "@/components/data/mockProducts";
 import ProductCard from "./ProductCard";
 import { Button } from "@/components/ui/button";
 import ProductSearchFilter from "./ProductSearchFilter";
@@ -130,6 +129,14 @@ const ProductList: React.FC = () => {
     setIsSubmitting(true);
     try {
       await dispatch(createProduct(data)).unwrap();
+
+      dispatch(
+        fetchProducts({
+          ...filters,
+          page: pagination.page,
+          limit: pagination.limit,
+        })
+      );
       toast.success("Product has been added successfully");
       handleCloseDialog();
     } catch (err: any) {
