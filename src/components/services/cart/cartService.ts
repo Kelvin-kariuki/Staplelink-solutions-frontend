@@ -14,7 +14,7 @@ const cartService = {
     itemId: string,
     quantity: number
   ): Promise<AxiosResponse<any>> =>
-    api.patch(`/cart/items/${itemId}`, { quantity }),
+    api.put(`/cart/items/${itemId}`, { quantity }),
 
   removeFromCart: async (itemId: string): Promise<AxiosResponse<any>> =>
     api.delete(`/cart/items/${itemId}`),

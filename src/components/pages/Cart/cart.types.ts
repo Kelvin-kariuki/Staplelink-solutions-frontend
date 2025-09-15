@@ -21,7 +21,7 @@ export interface CartProduct {
 }
 
 export type CartItem = {
-  id: string;
+  _id: string;
   product: CartProduct;
   price: number;
   quantity: number;
@@ -29,9 +29,13 @@ export type CartItem = {
 };
 
 export interface Cart {
+  _id: string;
+  user: string;
   items: CartItem[];
   subTotal: number;
   totalItems: number;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface CheckoutModalProps {
