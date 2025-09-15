@@ -1,39 +1,41 @@
 import {
-  newProductSchema,
-  type NewProductFormData,
-  type NewProductFormProps,
+  updateProductSchema,
+  type Product,
+  type UpdateProductFormData,
 } from "../types";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import React, { useEffect, useRef, useState } from "react";
 
-const PRODUCT_CATEGORIES = [
-  "Electronics",
-  "Computers",
-  "Printers",
-  "Accessories",
-  "Software",
-  "Hardware",
-  "Mobile",
-  "Gaming",
-  "Audio",
-  "Other",
-];
-
-interface CompactEditProductFormProps extends NewProductFormProps {
+export interface CompactEditProductFormProps {
+  onSubmit?: (data: UpdateProductFormData) => Promise<void>;
   onCancel?: () => void;
+  product?: Product;
+  isLoading?: boolean;
 }
 
 const EditProductForm: React.FC<CompactEditProductFormProps> = ({
   onSubmit,
   isLoading = false,
   onCancel,
+  product,
 }) => {
-  // React Hook Form with Zod validation
-  const form = useForm<NewProductFormData>({
-    resolver: zodResolver(newProductSchema),
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
+  const [previewUrls, setPreviewUrls] = useState<string[]>([]);
+  const [existingImages, setExistingImages] = useState<string[]>([]);
+
+  const getImageUrl = (imageName: string) => {
+    const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
+    return `${API_URL}/public/img/products/${imageName}`;
+  };
+
+  const form = useForm<UpdateProductFormData>({
+    resolver: zodResolver(updateProductSchema),
     defaultValues: {
+      id: "",
       name: "",
-      category: "",
+      category: undefined,
       summary: "",
       price: 1,
       ratingsAverage: 1,
@@ -51,39 +53,188 @@ const EditProductForm: React.FC<CompactEditProductFormProps> = ({
     handleSubmit,
     formState: { errors },
     setValue,
-    getValues,
+    reset,
   } = form;
 
-  const handleImageChange = (index: number, value: string) => {
-    const currentImages = getValues("images");
-    const newImages = [...currentImages];
-    newImages[index] = value;
-    setValue("images", newImages);
+  useEffect(() => {
+    if (product) {
+      // Only allow valid categories.
+      const allowedCategories = [
+        "Printers",
+        "POS Systems",
+        "CCTV Cameras",
+        "ETR Machines",
+        "Computer Accessories",
+        "Monitors",
+      ] as const;
+      const validCategory = allowedCategories.includes(product.category as any)
+        ? (product.category as (typeof allowedCategories)[number])
+        : undefined;
+
+      // Handle existing images first.
+      const existingImagesList = product.images || [];
+      setExistingImages(existingImagesList);
+
+      reset({
+        id: product.id || product._id,
+        name: product.name || "",
+        category: validCategory,
+        summary: product.summary || "",
+        price: product.price || 1,
+        ratingsAverage: product.ratingsAverage || 1,
+        description: product.description || "",
+        images: existingImagesList, //union- string[] and File[]
+        stockQuantity: product.stockQuantity || 1,
+        width: product.dimensions?.width || 0,
+        height: product.dimensions?.height || 0,
+        length: product.dimensions?.length || 0,
+      });
+
+      if (existingImagesList.length > 0) {
+        const imageUrls = existingImagesList.map((img: any) =>
+          getImageUrl(img)
+        );
+        setPreviewUrls(imageUrls);
+      }
+    }
+  }, [product, reset]);
+
+  // Update form validation whenever images change.
+  useEffect(() => {
+    const totalImages = [...existingImages, ...selectedFiles];
+    setValue("images", totalImages as any); // Validation purposes.
+  }, [existingImages, selectedFiles, setValue]);
+
+  const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(event.target.files || []);
+
+    // Validate file types
+    const validFiles = files.filter((file) => {
+      const isValidType = file.type.startsWith("image/");
+      const isValidSize = file.size <= 5 * 1024 * 1024; // 5MB limit
+
+      if (!isValidType) {
+        alert(`${file.name} is not a valid image file`);
+        return false;
+      }
+      if (!isValidSize) {
+        alert(`${file.name} is too large. Maximum size is 5MB`);
+        return false;
+      }
+      return true;
+    });
+
+    const totalFiles =
+      selectedFiles.length + validFiles.length + existingImages.length;
+    if (totalFiles > 10) {
+      alert(
+        `Maximum 10 images allowed. You can add ${
+          10 - selectedFiles.length - existingImages.length
+        } more image(s).`
+      );
+      return;
+    }
+
+    const updatedFiles = [...selectedFiles, ...validFiles];
+    setSelectedFiles(updatedFiles);
+
+    const newUrls = validFiles.map((file) => URL.createObjectURL(file));
+
+    const existingUrls = existingImages.map((img) => getImageUrl(img));
+    const updatedUrls = [
+      ...existingUrls,
+      ...previewUrls.slice(existingImages.length),
+      ...newUrls,
+    ];
+    setPreviewUrls(updatedUrls);
+
+    if (event.target) {
+      event.target.value = "";
+    }
   };
 
-  const addImageField = () => {
-    const currentImages = getValues("images");
-    setValue("images", [...currentImages, ""]);
+  const removeImage = (index: number) => {
+    const isExistingImage = index < existingImages.length;
+
+    if (isExistingImage) {
+      // remove from existing images
+      const newExistingImages = existingImages.filter((_, i) => i !== index);
+      setExistingImages(newExistingImages);
+    } else {
+      // remove from selected files
+      const newFileIndex = index - existingImages.length;
+      const newFiles = selectedFiles.filter((_, i) => i !== newFileIndex);
+      setSelectedFiles(newFiles);
+
+      if (previewUrls[index] && previewUrls[index].startsWith("blob:")) {
+        URL.revokeObjectURL(previewUrls[index]);
+      }
+    }
+
+    // remove from preview.
+    const newUrls = previewUrls.filter((_, i) => i !== index);
+    setPreviewUrls(newUrls);
+
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
   };
 
-  const removeImageField = (index: number) => {
-    const currentImages = getValues("images");
-    const newImages = currentImages.filter((_: string, i: any) => i !== index);
-    setValue("images", newImages.length ? newImages : [""]);
-  };
-
-  const onFormSubmit = async (data: NewProductFormData) => {
+  const onFormSubmit = async (data: UpdateProductFormData) => {
     try {
-      if (onSubmit) {
-        await onSubmit(data);
-      } else {
-        console.log("Form Data:", JSON.stringify(data, null, 2));
-        alert("Product created! Check console for data.");
+      if (onSubmit && product?.id) {
+        const updateData: UpdateProductFormData = {
+          id: product.id,
+        };
+
+        if (data.name) updateData.name = data.name;
+        if (data.category) updateData.category = data.category;
+        if (data.summary) updateData.summary = data.summary;
+        if (data.price) updateData.price = data.price;
+        if (data.ratingsAverage)
+          updateData.ratingsAverage = data.ratingsAverage;
+        if (data.description) updateData.description = data.description;
+        if (data.stockQuantity) updateData.stockQuantity = data.stockQuantity;
+        if (data.width !== undefined) updateData.width = data.width;
+        if (data.height !== undefined) updateData.height = data.height;
+        if (data.length !== undefined) updateData.length = data.length;
+        if (data.priceDiscount !== undefined)
+          updateData.priceDiscount = data.priceDiscount;
+        if (data.warranty) updateData.warranty = data.warranty;
+
+        // Merge images (existing + new files)
+        updateData.images = [
+          ...existingImages, // filenames already stored in DB.
+          ...selectedFiles, // new files selected by user.
+        ];
+
+        await onSubmit(updateData);
+
+        // Cleanup after success.
+        previewUrls.forEach((url: string) => {
+          if (url.startsWith("blob:")) {
+            URL.revokeObjectURL(url);
+          }
+        });
+        setPreviewUrls([]);
+        setSelectedFiles([]);
+        setExistingImages([]);
       }
     } catch (error) {
       console.error("Error submitting form:", error);
     }
   };
+
+  // Clean up URLs on component unmount.
+  React.useEffect(() => {
+    return () => {
+      previewUrls.forEach((url: string) => {
+        if (url.startsWith("blob:")) {
+          URL.revokeObjectURL(url);
+        }
+      });
+    };
+  }, [previewUrls]);
 
   const ErrorMessage: React.FC<{ message?: string }> = ({ message }) => {
     if (!message) return null;
@@ -120,16 +271,12 @@ const EditProductForm: React.FC<CompactEditProductFormProps> = ({
               }`}
             >
               <option value="">Select category</option>
-              <option value="Electronics">Electronics</option>
-              <option value="Computers">Computers</option>
               <option value="Printers">Printers</option>
-              <option value="Accessories">Accessories</option>
-              <option value="Software">Software</option>
-              <option value="Hardware">Hardware</option>
-              <option value="Mobile">Mobile</option>
-              <option value="Gaming">Gaming</option>
-              <option value="Audio">Audio</option>
-              <option value="Other">Other</option>
+              <option value="POS Systems">POS Systems</option>
+              <option value="CCTV Cameras">CCTV Cameras</option>
+              <option value="ETR Machines">ETR Machines</option>
+              <option value="Computer Accessories">Computer Accessories</option>
+              <option value="Monitors">Monitors</option>
             </select>
             <ErrorMessage message={errors.category?.message} />
           </div>
@@ -152,7 +299,7 @@ const EditProductForm: React.FC<CompactEditProductFormProps> = ({
 
           <div className="md:col-span-2">
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              Subject*
+              Summary *
             </label>
             <textarea
               {...register("summary")}
@@ -227,43 +374,112 @@ const EditProductForm: React.FC<CompactEditProductFormProps> = ({
           </div>
         </div>
 
-        {/* Product Images */}
+        {/* Product Images Upload */}
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-2">
             Product Images
           </label>
-          <div className="space-y-2">
-            {form.watch("images")?.map((image, index) => (
-              <div key={index} className="flex gap-2">
-                <input
-                  type="url"
-                  value={image}
-                  onChange={(e) => handleImageChange(index, e.target.value)}
-                  className={`flex-1 p-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors ${
-                    errors.images?.[index]
-                      ? "border-red-500"
-                      : "border-gray-300"
-                  }`}
-                  placeholder="Image URL"
-                />
-                {form.watch("images") && form.watch("images").length > 1 && (
-                  <button
-                    type="button"
-                    onClick={() => removeImageField(index)}
-                    className="px-3 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors text-sm"
+          <div className="space-y-4">
+            {/* File Input */}
+            <div className="flex items-center justify-center w-full">
+              <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100 transition-colors">
+                <div className="flex flex-col items-center justify-center pt-5 pb-6">
+                  <svg
+                    className="w-8 h-8 mb-4 text-gray-500"
+                    aria-hidden="true"
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 20 16"
                   >
-                    ×
-                  </button>
+                    <path
+                      stroke="currentColor"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth="2"
+                      d="M13 13h3a3 3 0 0 0 0-6h-.025A5.56 5.56 0 0 0 16 6.5 5.5 5.5 0 0 0 5.207 5.021C5.137 5.017 5.071 5 5 5a4 4 0 0 0 0 8h2.167M10 15V6m0 0L8 8m2-2 2 2"
+                    />
+                  </svg>
+                  <p className="mb-2 text-sm text-gray-500">
+                    <span className="font-semibold">Click to upload</span>{" "}
+                    additional product images
+                  </p>
+                  <p className="text-xs text-gray-500">
+                    PNG, JPG, JPEG (MAX. 5MB each, up to 10 total images)
+                  </p>
+                </div>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  multiple
+                  accept="image/*"
+                  onChange={handleFileSelect}
+                  className="hidden"
+                />
+              </label>
+            </div>
+
+            {/* Image Previews */}
+            {previewUrls.length > 0 && (
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                {previewUrls.map((url: string, index: number) => {
+                  const isExisting = index < existingImages.length;
+                  const fileIndex = index - existingImages.length;
+
+                  return (
+                    <div key={index} className="relative group">
+                      <img
+                        src={url}
+                        alt={`Preview ${index + 1}`}
+                        className="w-full h-24 object-cover rounded-lg border border-gray-200"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => removeImage(index)}
+                        className="absolute top-1 right-1 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs hover:bg-red-600 transition-colors opacity-0 group-hover:opacity-100"
+                      >
+                        ×
+                      </button>
+                      <div className="absolute bottom-1 left-1 bg-black bg-opacity-50 text-white text-xs px-1 rounded">
+                        {isExisting ? (
+                          <span className="text-green-400">●</span>
+                        ) : (
+                          selectedFiles[fileIndex]?.name.slice(0, 10) + "..."
+                        )}
+                      </div>
+                      {isExisting && (
+                        <div className="absolute top-1 left-1 bg-green-500 text-white text-xs px-1 rounded">
+                          Existing
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* Image status info */}
+            <div className="flex items-center justify-between text-sm text-gray-600">
+              <div>
+                {existingImages.length > 0 && (
+                  <span>
+                    {existingImages.length} existing image
+                    {existingImages.length !== 1 ? "s" : ""}
+                  </span>
+                )}
+                {existingImages.length > 0 && selectedFiles.length > 0 && " • "}
+                {selectedFiles.length > 0 && (
+                  <span>
+                    {selectedFiles.length} new image
+                    {selectedFiles.length !== 1 ? "s" : ""} selected
+                  </span>
                 )}
               </div>
-            ))}
-            <button
-              type="button"
-              onClick={addImageField}
-              className="text-blue-600 hover:text-blue-800 text-sm font-medium transition-colors"
-            >
-              + Add image URL
-            </button>
+              <div>
+                Total: {existingImages.length + selectedFiles.length}/10
+              </div>
+            </div>
+
+            <ErrorMessage message={errors.images?.message} />
           </div>
         </div>
 
@@ -327,10 +543,10 @@ const EditProductForm: React.FC<CompactEditProductFormProps> = ({
             {isLoading ? (
               <span className="flex items-center justify-center gap-2">
                 <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                Creating...
+                Updating...
               </span>
             ) : (
-              "Create Product"
+              "Update Product"
             )}
           </button>
         </div>

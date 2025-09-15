@@ -21,14 +21,12 @@ import {
   fetchProducts,
 } from "@/components/store/slices/productsSlice";
 
-// Separate component to handle individual product with hooks
+// Separate component to handle individual product with hooks.
 const ProductCardWithQuantity: React.FC<{
   product: any;
   isAdmin: boolean;
   onViewProduct: (id: string) => void;
-  onEdit: (product: any) => void;
-  onDelete: (id: string) => void;
-}> = ({ product, isAdmin, onViewProduct, onEdit, onDelete }) => {
+}> = ({ product, isAdmin, onViewProduct }) => {
   const dispatch = useAppDispatch();
   const { quantity, increment, decrement } = useProductQuantity(product.id);
 
@@ -44,8 +42,6 @@ const ProductCardWithQuantity: React.FC<{
       }
       showAdminControls={isAdmin}
       onViewProduct={() => onViewProduct(product.id)}
-      onEdit={() => onEdit(product)}
-      onDelete={() => onDelete(product.id)}
     />
   );
 };
@@ -61,7 +57,7 @@ const ProductList: React.FC = () => {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const { products, filters, pagination, isLoading, error } = useAppSelector(
+  const { products, filters, pagination } = useAppSelector(
     (state) => state.products
   );
 
@@ -101,16 +97,6 @@ const ProductList: React.FC = () => {
           return (a.name ?? "").localeCompare(b.name ?? "");
       }
     });
-
-  const handleEdit = (product: any) => {
-    // Handle product edit
-    console.log("Edit product:", product);
-  };
-
-  const handleDelete = (productId: string) => {
-    // Handle product delete
-    console.log("Delete product:", productId);
-  };
 
   const handleViewProduct = (productId: string) => {
     navigate(`${ROUTES.PRODUCTS_LIST}/${productId}`);
@@ -201,8 +187,6 @@ const ProductList: React.FC = () => {
               product={product}
               isAdmin={isAdmin}
               onViewProduct={handleViewProduct}
-              onEdit={handleEdit}
-              onDelete={handleDelete}
             />
           ))}
         </div>

@@ -23,8 +23,12 @@ const productsService = {
     api.get("/products", { params }),
 
   // Get product by ID
-  getById: async (id: string): Promise<AxiosResponse<ProductResponse>> =>
-    api.get(`/products/${id}`),
+  async getById(id: string) {
+    const response = await api.get(`/products/${id}`);
+    return {
+      data: response.data.data.data,
+    };
+  },
 
   // Create new product
   create: async (
@@ -112,11 +116,13 @@ const productsService = {
 
     // Add new image files if any.
     if (product.images && product.images.length > 0) {
-      product.images.forEach((file) => {
-        if (file instanceof File) {
-          formData.append("images", file);
-        }
-      });
+         product.images.forEach((img) => {
+    if (img instanceof File) {
+      formData.append("images", img); // new uploads
+    } else {
+      formData.append("existingImages", img); // keep existing
+    }
+  });
     }
 
     // Check if we have any data to send.
@@ -126,7 +132,7 @@ const productsService = {
       throw new Error("No data to update");
     }
 
-    return api.patch(`/products/${id}`, formData, {
+    return api.put(`/products/${id}`, formData, {
       headers: {
         "Content-Type": "multipart/form-data",
       },

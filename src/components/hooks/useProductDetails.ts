@@ -1,11 +1,13 @@
 import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
-import { mockProducts } from "@/components/data/mockProducts";
 import { updateCartItem } from "../store/slices/cartSlice";
+import {
+  fetchProductById,
+  clearSelectedProduct,
+} from "../store/slices/productsSlice";
 import { useAppDispatch, useAppSelector } from "../store/hooks";
 
 export const useProductDetails = (propProductId?: string) => {
-  const [product, setProduct] = useState<any>(null);
   const [localQuantity, setLocalQuantity] = useState(1); // For when item is NOT in cart
   const [selectedImage, setSelectedImage] = useState(0);
   const [activeTab, setActiveTab] = useState("description");
@@ -13,6 +15,13 @@ export const useProductDetails = (propProductId?: string) => {
 
   const dispatch = useAppDispatch();
   const productId = searchParams.get("id") || propProductId;
+
+  // Get product state from Redux
+  const {
+    selectedProduct: product,
+    isLoading,
+    error,
+  } = useAppSelector((state) => state.products);
 
   // Get cart state
   const cart = useAppSelector((state) => state.cart.cart);
@@ -22,10 +31,21 @@ export const useProductDetails = (propProductId?: string) => {
 
   useEffect(() => {
     if (productId) {
-      const foundProduct = mockProducts.find((p) => p.id === productId);
-      setProduct(foundProduct);
+      dispatch(fetchProductById(productId));
     }
-  }, [productId]);
+
+    // Cleanup: clear selected product when component unmounts or productId changes.
+    return () => {
+      dispatch(clearSelectedProduct());
+    };
+  }, [productId, dispatch]);
+
+  // Reset selected image when product changes
+  useEffect(() => {
+    if (product) {
+      setSelectedImage(0);
+    }
+  }, [product]);
 
   const handleIncrementQuantity = () => {
     if (productId) {
@@ -59,6 +79,8 @@ export const useProductDetails = (propProductId?: string) => {
     quantity: isInCart ? cartQuantity : localQuantity, // Return appropriate quantity
     selectedImage,
     activeTab,
+    isLoading,
+    error,
     setSelectedImage,
     setActiveTab,
     handleIncrementQuantity,

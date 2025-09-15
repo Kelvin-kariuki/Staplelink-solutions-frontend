@@ -1,15 +1,20 @@
 import React, { useState } from "react";
 import { Star, ShoppingCart, Eye, Edit, Trash2 } from "lucide-react";
-import type { NewProductFormData, Product } from "../types";
+import type { Product, UpdateProductFormData } from "../types";
 import { useTheme } from "@/components/contexts/ThemeContext";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/components/hooks/useAuth";
 import { toast } from "sonner";
 import DeleteModal from "@/components/Reusable/DeleteModal";
-import { useAppDispatch } from "@/components/store/hooks";
+import { useAppDispatch, useAppSelector } from "@/components/store/hooks";
 import { addToCart } from "@/components/store/slices/cartSlice";
 import ProductDialog from "@/components/Reusable/ProductDialog";
 import EditProductForm from "../forms/EditProductForm";
+import {
+  deleteProduct,
+  fetchProducts,
+  updateProduct,
+} from "@/components/store/slices/productsSlice";
 
 interface ProductCardProps {
   product: Product;
@@ -20,7 +25,6 @@ interface ProductCardProps {
   onDecrement?: () => void;
   onAddToCart?: () => void;
   onViewProduct?: () => void;
-  onEdit?: () => void;
   onDelete?: () => void;
 }
 
@@ -29,7 +33,6 @@ const ProductCard: React.FC<ProductCardProps> = ({
   quantity,
   showAdminControls = false,
   onViewProduct,
-  onDelete,
 }) => {
   const dispatch = useAppDispatch();
   const { isDarkMode } = useTheme();
@@ -39,7 +42,8 @@ const ProductCard: React.FC<ProductCardProps> = ({
   const [deleteModal, setDeleteModal] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  console.log("product-to-be-rendered", product);
+  const { filters, pagination } = useAppSelector((state) => state.products);
+
   const getImageUrl = (imageName: string) => {
     const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
     return `${API_URL}/public/img/products/${imageName}`;
@@ -55,22 +59,18 @@ const ProductCard: React.FC<ProductCardProps> = ({
   const handleAddToCart = () => {
     if (!product.inStock) {
       toast.error("Product is out of stock");
-      console.log("Add to cart blocked: out of stock", product.id);
       return;
     }
 
-    console.log("Adding product to cart:", product.id, "Quantity:", quantity);
     dispatch(addToCart({ productId: product.id, quantity }));
   };
 
   const handleUpdate = () => {
     setIsDialogOpen(true);
-    console.log("Update modal opened for product:", product.id);
   };
 
   const handleDelete = () => {
     setDeleteModal(true);
-    console.log("Delete modal opened for product:", product.id);
   };
 
   const handleCloseDialog = () => {
@@ -80,7 +80,6 @@ const ProductCard: React.FC<ProductCardProps> = ({
 
   const handleViewProduct = () => {
     if (onViewProduct) {
-      console.log("Viewing product:", product.id);
       onViewProduct();
     } else {
       console.warn("onViewProduct callback is not provided");
@@ -100,8 +99,16 @@ const ProductCard: React.FC<ProductCardProps> = ({
   const handleConfirmDelete = async () => {
     setIsDeleting(true);
     try {
-      console.log("Confirmed delete for product:", product.id);
-      if (onDelete) onDelete();
+      dispatch(deleteProduct(product.id));
+
+      dispatch(
+        fetchProducts({
+          ...filters,
+          page: pagination.page,
+          limit: pagination.limit,
+        })
+      );
+
       toast.success("Product deleted successfully");
       handleCloseDeleteModal();
     } catch (error) {
@@ -110,15 +117,31 @@ const ProductCard: React.FC<ProductCardProps> = ({
     }
   };
 
-  const handleSubmitProduct = async (data: NewProductFormData) => {
+  const handleUpdateProduct = async (data: UpdateProductFormData) => {
     setIsSubmitting(true);
     try {
-      console.log("Submitting product data:", data);
+      if (product && product.id) {
+        await dispatch(
+          updateProduct({
+            id: product.id,
+            product: { ...data, id: product.id },
+          })
+        ).unwrap();
+
+        dispatch(
+          fetchProducts({
+            ...filters,
+            page: pagination.page,
+            limit: pagination.limit,
+          })
+        );
+      }
+
       await new Promise((resolve) => setTimeout(resolve, 2000));
-      toast.success("Product submitted successfully");
+      toast.success("Product updated successfully");
       handleCloseModal();
     } catch (error) {
-      toast.error("Failed to submit product");
+      toast.error("Failed to update product");
       setIsSubmitting(false);
     }
   };
@@ -198,9 +221,6 @@ const ProductCard: React.FC<ProductCardProps> = ({
           </div>
 
           <div className="flex items-center justify-between mb-4">
-            {/* <span className="text-2xl font-bold text-blue-600">
-              KSh {product.price.toLocaleString()}
-            </span> */}
             <span className="text-2xl font-bold text-blue-600">
               {product.price
                 ? `KSh ${product.price?.toLocaleString()}`
@@ -275,9 +295,10 @@ const ProductCard: React.FC<ProductCardProps> = ({
         maxWidth="2xl"
       >
         <EditProductForm
-          onSubmit={handleSubmitProduct}
+          onSubmit={handleUpdateProduct}
           onCancel={handleCloseDialog}
           isLoading={isSubmitting}
+          product={product}
         />
       </ProductDialog>
     </>

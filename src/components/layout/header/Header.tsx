@@ -42,7 +42,7 @@ const Header: React.FC = () => {
 
   // Log cart changes for debugging
   useEffect(() => {
-    console.log("Header cart data", cart);
+    // console.log("Header cart data", cart);
   }, [cart]);
 
   useEffect(() => {

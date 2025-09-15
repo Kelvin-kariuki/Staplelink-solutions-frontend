@@ -75,7 +75,7 @@ export const fetchProductById = createAsyncThunk<
 >("products/fetchById", async (id, { rejectWithValue }) => {
   try {
     const res = await productsService.getById(id);
-    return res.data.data;
+    return res.data
   } catch (err: any) {
     return rejectWithValue(err.response?.data?.message ?? err.message);
   }

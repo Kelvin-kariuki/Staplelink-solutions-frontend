@@ -1,73 +1,126 @@
 import React, { useState } from "react";
 import { Check, Loader2, ShoppingCart } from "lucide-react";
-import FormModal from "@/components/Reusable/FormModal";
-import NewProductForm from "../forms/NewProductForm";
-import { toast } from "sonner";
-import type { NewProductFormData } from "../types";
+import EditProductForm from "../forms/EditProductForm";
+import type { UpdateProductFormData } from "../types";
+import ProductDialog from "@/components/Reusable/ProductDialog";
 
 interface ProductActionsProps {
   product: any;
   quantity: number;
   onAddToCart: () => void;
-  onEdit?: () => void;
-  onDelete?: () => void;
-  onConfirmDelete?: () => void;
-  onCloseDeleteModal?: () => void;
+  onOpenEditModal: () => void;
+  onOpenDeleteModal: () => void;
+  onUpdateProduct: (data: UpdateProductFormData) => Promise<void>;
   isAdmin: boolean;
-  isLoading?: boolean;
   isItemInCart?: boolean;
-  modalOpen?: boolean;
-  setModalOpen?: React.Dispatch<React.SetStateAction<boolean>>;
+  editModalOpen: boolean;
+  setEditModalOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  isUpdating: boolean;
+  isDarkMode: boolean;
 }
 
 export const ProductActions: React.FC<ProductActionsProps> = ({
   product,
   quantity,
-  modalOpen,
-  setModalOpen,
   onAddToCart,
-  onEdit,
-  onDelete,
-  onConfirmDelete,
-  onCloseDeleteModal,
+  onOpenEditModal,
+  onOpenDeleteModal,
+  onUpdateProduct,
   isAdmin,
-  isLoading = false,
   isItemInCart = false,
+  editModalOpen,
+  setEditModalOpen,
+  isUpdating,
 }) => {
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isAddingToCart, setIsAddingToCart] = useState(false);
 
+  const handleAddToCartClick = async () => {
+    setIsAddingToCart(true);
+    try {
+      await onAddToCart();
+    } finally {
+      setIsAddingToCart(false);
+    }
+  };
 
-  //If item is in cart, do not show the add to cart button.
+  const handleCloseEditModal = () => {
+    setEditModalOpen(false);
+  };
+
+  const handleSubmitEdit = async (data: UpdateProductFormData) => {
+    try {
+      await onUpdateProduct(data);
+    } catch (error) {
+      console.error("Error updating product:", error);
+    }
+  };
+
+  //When item is in Cart.
   if (isItemInCart) {
     return (
-      <div className="flex space-x-4">
-        <div className="flex-1 flex items-center justify-center py-3 px-6 rounded-lg bg-green-100 text-green-800 font-semibold">
-          <Check size={20} className="mr-2" />
-          <span>In Cart ({quantity})</span>
+      <>
+        <div className="flex space-x-4">
+          <div className="flex-1 flex items-center justify-center py-3 px-6 rounded-lg bg-green-100 text-green-800 font-semibold">
+            <Check size={20} className="mr-2" />
+            <span>In Cart ({quantity})</span>
+          </div>
+
+          {isAdmin && (
+            <div className="flex space-x-2">
+              <button
+                onClick={onOpenEditModal}
+                disabled={isUpdating}
+                className={`px-4 py-3 rounded-lg font-semibold transition-colors ${
+                  isUpdating
+                    ? "bg-gray-400 text-gray-200 cursor-not-allowed"
+                    : "bg-yellow-600 hover:bg-yellow-700 text-white"
+                }`}
+              >
+                {isUpdating ? (
+                  <>
+                    <Loader2 size={16} className="animate-spin inline mr-1" />
+                    Updating...
+                  </>
+                ) : (
+                  "Edit"
+                )}
+              </button>
+              <button
+                onClick={onOpenDeleteModal}
+                disabled={isUpdating}
+                className={`px-4 py-3 rounded-lg font-semibold transition-colors ${
+                  isUpdating
+                    ? "bg-gray-400 text-gray-200 cursor-not-allowed"
+                    : "bg-red-600 hover:bg-red-700 text-white"
+                }`}
+              >
+                Delete
+              </button>
+            </div>
+          )}
         </div>
 
-        {isAdmin && (
-          <div className="flex space-x-2">
-            <button
-              onClick={onEdit}
-              className="bg-yellow-600 text-white text-md px-4 py-3 rounded-lg hover:bg-yellow-700 transition-colors"
-            >
-              Edit
-            </button>
-            <button
-              className="bg-red-600 text-white text-md px-4 py-3 rounded-lg hover:bg-red-700 transition-colors"
-            >
-              Delete
-            </button>
-          </div>
-        )}
-      </div>
+        {/* Edit Modal */}
+        <ProductDialog
+          isOpen={editModalOpen}
+          onClose={handleCloseEditModal}
+          title="Edit Product"
+          maxWidth="2xl"
+        >
+          <EditProductForm
+            product={product}
+            onSubmit={handleSubmitEdit}
+            onCancel={handleCloseEditModal}
+            isLoading={isUpdating}
+          />
+        </ProductDialog>
+      </>
     );
   }
 
-  // Regular add to cart button when item is not in cart
-  const getButtonContent = () => {
-    if (isLoading) {
+  //When product not in cart.
+  const getAddToCartButtonContent = () => {
+    if (isAddingToCart) {
       return (
         <>
           <Loader2 size={20} className="animate-spin" />
@@ -84,91 +137,78 @@ export const ProductActions: React.FC<ProductActionsProps> = ({
     );
   };
 
-  const getButtonStyles = () => {
+  const getAddToCartButtonStyles = () => {
     if (!product.inStock) {
       return "bg-gray-300 text-gray-500 cursor-not-allowed";
     }
 
+    if (isAddingToCart) {
+      return "bg-blue-400 text-white cursor-not-allowed";
+    }
+
     return "bg-blue-600 hover:bg-blue-700 text-white";
-  };
-
-  const handleCloseModal = () => {
-    if (setModalOpen) {
-      setModalOpen(false);
-    }
-    setIsSubmitting(false);
-  };
-
-  const handleSubmitProduct = async (data: NewProductFormData) => {
-    setIsSubmitting(true);
-
-    try {
-      // Simulate API call
-      await new Promise((resolve) => setTimeout(resolve, 2000));
-
-      // Here you would typically make an API call to save the product
-      console.log("Submitting product:", data);
-
-      // Show success message
-      toast.success("Success!", {
-        description: "Product has been updated successfully",
-      });
-
-      // Close modal
-      handleCloseModal();
-
-      // Optionally refresh the product list or add to local state
-      // You might want to refetch products or update your state here
-    } catch (error) {
-      toast.error("Error", {
-        description: "Failed to update product. Please try again.",
-      });
-      setIsSubmitting(false);
-    }
   };
 
   return (
     <>
       <div className="flex space-x-4">
         <button
-          onClick={onAddToCart}
-          disabled={!product.inStock || isLoading}
-          className={`flex-1 flex items-center justify-center space-x-2 py-3 px-6 rounded-lg text-md font-semibold transition-colors ${getButtonStyles()}`}
+          onClick={handleAddToCartClick}
+          disabled={!product.inStock || isAddingToCart}
+          className={`flex-1 flex items-center justify-center space-x-2 py-3 px-6 rounded-lg text-md font-semibold transition-colors ${getAddToCartButtonStyles()}`}
         >
-          {getButtonContent()}
+          {getAddToCartButtonContent()}
         </button>
 
         {isAdmin && (
           <div className="flex space-x-2">
             <button
-              onClick={onEdit}
-              className="bg-yellow-600 text-white text-md px-4 py-3 rounded-lg hover:bg-yellow-700 transition-colors"
+              onClick={onOpenEditModal}
+              disabled={isUpdating}
+              className={`px-4 py-3 rounded-lg font-semibold transition-colors ${
+                isUpdating
+                  ? "bg-gray-400 text-gray-200 cursor-not-allowed"
+                  : "bg-yellow-600 hover:bg-yellow-700 text-white"
+              }`}
             >
-              Edit
+              {isUpdating ? (
+                <>
+                  <Loader2 size={16} className="animate-spin inline mr-1" />
+                  Updating...
+                </>
+              ) : (
+                "Edit"
+              )}
             </button>
             <button
-              onClick={onDelete}
-              className="bg-red-600 text-white text-md px-4 py-3 rounded-lg hover:bg-red-700 transition-colors"
+              onClick={onOpenDeleteModal}
+              disabled={isUpdating}
+              className={`px-4 py-3 rounded-lg font-semibold transition-colors ${
+                isUpdating
+                  ? "bg-gray-400 text-gray-200 cursor-not-allowed"
+                  : "bg-red-600 hover:bg-red-700 text-white"
+              }`}
             >
               Delete
             </button>
           </div>
         )}
       </div>
-      <FormModal
-        isOpen={modalOpen ?? false}
-        onClose={handleCloseModal}
+
+      {/* Edit Modal */}
+      <ProductDialog
+        isOpen={editModalOpen}
+        onClose={handleCloseEditModal}
         title="Edit Product"
-        onSubmit={() => handleSubmitProduct}
-        isLoading={isSubmitting}
+        maxWidth="2xl"
       >
-        <NewProductForm
-          onSubmit={handleSubmitProduct}
-          isLoading={isSubmitting}
-          title=""
+        <EditProductForm
+          product={product}
+          onSubmit={handleSubmitEdit}
+          onCancel={handleCloseEditModal}
+          isLoading={isUpdating}
         />
-      </FormModal>
-   
+      </ProductDialog>
     </>
   );
 };

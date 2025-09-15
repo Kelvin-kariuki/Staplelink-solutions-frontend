@@ -6,6 +6,16 @@ export interface ProductDimensions {
   height: number;
 }
 
+export interface ProductReview {
+  id: string;
+  rating: number;
+  comment: string;
+  reviewer: string;
+  verified: boolean;
+  date: string;
+  avatar?: string;
+}
+
 export interface Product {
   _id: string;
   id: string;
@@ -18,10 +28,12 @@ export interface Product {
   description: string;
   ratingsAverage: number;
   reviews: number;
+  reviewsData?: ProductReview[];
   stockQuantity: number;
   inStock: boolean;
   dimensions: ProductDimensions;
   warranty: string;
+  specifications?: Record<string, string>;
   createdAt: string;
   updatedAt: string;
 }
@@ -120,6 +132,7 @@ export const newProductSchema = z
 
 export const updateProductSchema = newProductSchema.partial().extend({
   id: z.string().min(1, "Product ID is required"),
+  images: z.array(z.union([z.string(), fileValidation])).optional(),
 });
 
 export const productFilterSchema = z.object({

@@ -2,7 +2,16 @@ import React from "react";
 import { Heart, Share2, Star, CheckCircle } from "lucide-react";
 
 interface ProductHeaderProps {
-  product: any;
+  product: {
+    id: string;
+    name: string;
+    category?: string;
+    price: number;
+    ratingsAverage?: number;
+    reviews?: number;
+    inStock: boolean;
+    stockQuantity?: number;
+  };
   isDarkMode: boolean;
 }
 
@@ -10,6 +19,13 @@ export const ProductHeader: React.FC<ProductHeaderProps> = ({
   product,
   isDarkMode,
 }) => {
+  // Safely format price
+  const formatPrice = (price: number) => {
+    return typeof price === "number" && !isNaN(price)
+      ? price.toLocaleString()
+      : "0";
+  };
+
   return (
     <div>
       <div className="flex items-start justify-between mb-4">
@@ -36,6 +52,7 @@ export const ProductHeader: React.FC<ProductHeaderProps> = ({
                 ? "bg-gray-800 text-gray-300 hover:text-white"
                 : "bg-gray-100 text-gray-600 hover:text-gray-900"
             } transition-colors`}
+            aria-label="Add to favorites"
           >
             <Heart size={25} />
           </button>
@@ -45,6 +62,7 @@ export const ProductHeader: React.FC<ProductHeaderProps> = ({
                 ? "bg-gray-800 text-gray-300 hover:text-white"
                 : "bg-gray-100 text-gray-600 hover:text-gray-900"
             } transition-colors`}
+            aria-label="Share product"
           >
             <Share2 size={25} />
           </button>
@@ -59,7 +77,7 @@ export const ProductHeader: React.FC<ProductHeaderProps> = ({
               key={i}
               size={20}
               className={`${
-                i < Math.floor(product.rating)
+                i < Math.floor(product.ratingsAverage || 0)
                   ? "text-yellow-400 fill-current"
                   : "text-gray-300"
               }`}
@@ -71,22 +89,25 @@ export const ProductHeader: React.FC<ProductHeaderProps> = ({
             isDarkMode ? "text-gray-400" : "text-gray-600"
           }`}
         >
-          {product.rating} ({product.reviews} reviews)
+          {product.ratingsAverage ? product.ratingsAverage.toFixed(1) : "0.0"} (
+          {product.reviews || 0} reviews)
         </span>
       </div>
 
       {/* Price */}
       <div className="mb-6">
         <span className="text-4xl leading-tightest font-bold text-blue-600">
-          KSh {product.price.toLocaleString()}
+          KSh {formatPrice(product.price)}
         </span>
         <div
-          className={`mt-2 text-lg ${
+          className={`mt-2 text-lg flex items-center ${
             product.inStock ? "text-green-500" : "text-red-600"
           }`}
         >
-          <CheckCircle size={16} className="inline mr-1" />
-          {product.inStock ? "In Stock" : "Out of Stock"}
+          <CheckCircle size={16} className="mr-1" />
+          {product.inStock
+            ? `In Stock (${product.stockQuantity || 0} available)`
+            : "Out of Stock"}
         </div>
       </div>
     </div>
