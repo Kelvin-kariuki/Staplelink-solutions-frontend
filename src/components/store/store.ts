@@ -15,6 +15,8 @@ import { combineReducers } from "@reduxjs/toolkit";
 import authReducer from "./slices/authSlice";
 import cartSliceReducer from "./slices/cartSlice";
 import productSliceReducer from "./slices/productsSlice";
+import paymentSliceReducer from "./slices/paymentSlice";
+import ordersSliceReducer from "./slices/ordersSlice";
 
 const dualStorage = {
   getItem: async (key: string): Promise<string | null> => {
@@ -73,6 +75,8 @@ const rootReducer = combineReducers({
   auth: persistReducer(authPersistConfig, authReducer),
   cart: persistReducer(cartPersistConfig, cartSliceReducer),
   products: productSliceReducer,
+  payment: paymentSliceReducer,
+  orders: ordersSliceReducer,
 });
 
 export const store = configureStore({
