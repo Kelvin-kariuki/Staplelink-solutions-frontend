@@ -5,6 +5,7 @@ export interface OrderItem {
   quantity: number;
   price: number;
   total: number;
+  _id?: string;
 }
 
 export interface ShippingAddress {
@@ -17,10 +18,28 @@ export interface ShippingAddress {
   phone: string;
 }
 
+export interface User {
+  _id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone?: string;
+}
+
+export interface Payment {
+  _id: string;
+  order: string;
+  amount: number;
+  method: string;
+  status: string;
+  transactionId?: string;
+  createdAt: string;
+}
+
 export interface Order {
   _id: string;
   orderNumber: string;
-  user: string;
+  user: string | User;
   items: OrderItem[];
   subtotal: number;
   shipping: number;
@@ -38,7 +57,7 @@ export interface Order {
   confirmedAt?: string;
   shippedAt?: string;
   deliveredAt?: string;
-  payment?: any;
+  payment?: Payment;
 }
 
 export interface OrderListResponse {
@@ -56,20 +75,55 @@ export interface OrderListResponse {
   };
 }
 
+export interface OrderResponse {
+  status: string;
+  data: {
+    order: Order;
+  };
+}
+
+export interface CreateOrderResponse {
+  status: string;
+  message: string;
+  data: {
+    order: Order;
+  };
+}
+
+export interface OrderStats {
+  _id: string;
+  count: number;
+  totalValue: number;
+}
+
+export interface MonthlyStats {
+  _id: {
+    month: number;
+    year: number;
+  };
+  orders: number;
+  revenue: number;
+}
+
 export interface OrderStatsResponse {
   status: string;
   data: {
     totalOrders: number;
     totalRevenue: number;
-    statusBreakdown: Array<{
-      _id: string;
-      count: number;
-      totalValue: number;
-    }>;
-    monthlyStats: Array<{
-      _id: { month: number; year: number };
-      orders: number;
-      revenue: number;
-    }>;
+    statusBreakdown: OrderStats[];
+    monthlyStats: MonthlyStats[];
   };
+}
+
+export interface OrderQueryParams {
+  page?: number;
+  limit?: number;
+  status?: string;
+}
+
+export interface AdminOrderQueryParams extends OrderQueryParams {
+  paymentStatus?: string;
+  user?: string;
+  startDate?: string;
+  endDate?: string;
 }

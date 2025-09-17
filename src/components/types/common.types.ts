@@ -35,3 +35,13 @@ export interface DeleteModalProps {
   itemName?: string;
   isLoading?: boolean;
 }
+
+export interface CancelModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  onConfirm: () => void;
+  title?: string;
+  description?: string | ReactNode;
+  itemName?: string;
+  isLoading?: boolean;
+}
