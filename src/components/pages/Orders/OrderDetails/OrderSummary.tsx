@@ -1,25 +1,24 @@
 import React from "react";
-
-interface OrderItem {
-  id: string;
-  name: string;
-  quantity: number;
-  price: number;
-  image: string;
-}
+import type { OrderItem } from "../orders.types";
 
 interface OrderSummaryProps {
   items: OrderItem[];
   total: number;
+  subtotal?: number;
+  shipping?: number;
   isDarkMode: boolean;
 }
 
 const OrderSummary: React.FC<OrderSummaryProps> = ({
   items,
   total,
+  subtotal,
+  shipping = 0,
   isDarkMode,
 }) => {
   const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
+  const calculatedSubtotal =
+    subtotal || items.reduce((sum, item) => sum + item.total, 0);
 
   return (
     <div
@@ -46,7 +45,7 @@ const OrderSummary: React.FC<OrderSummaryProps> = ({
           <span
             className={`text-md ${isDarkMode ? "text-white" : "text-gray-900"}`}
           >
-            KSh {total.toLocaleString()}
+            KSh {calculatedSubtotal.toLocaleString()}
           </span>
         </div>
         <div className="flex justify-between">
@@ -55,10 +54,19 @@ const OrderSummary: React.FC<OrderSummaryProps> = ({
               isDarkMode ? "text-gray-400" : "text-gray-600"
             }`}
           >
-            Delivery
+            Shipping
           </span>
-          <span className="text-md leading-comfy text-green-600 font-medium">
-            Free
+          <span
+            className={`text-md leading-comfy ${
+              shipping > 0
+                ? isDarkMode
+                  ? "text-white"
+                  : "text-gray-900"
+                : "text-green-600"
+            } font-medium`}
+          >
+            {/* {shipping > 0 ? `KSh ${shipping.toLocaleString()}` : "Free"} */}
+            {"Free"}
           </span>
         </div>
         <div className="flex justify-between">

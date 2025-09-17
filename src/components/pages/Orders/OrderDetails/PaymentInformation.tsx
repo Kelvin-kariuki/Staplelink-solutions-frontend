@@ -1,15 +1,45 @@
 import React from "react";
-import { Smartphone } from "lucide-react";
+import { AlertCircle, CheckCircle, Clock, Smartphone } from "lucide-react";
 
 interface PaymentInformationProps {
   paymentMethod: string;
+  paymentStatus?: string;
   isDarkMode: boolean;
 }
 
 const PaymentInformation: React.FC<PaymentInformationProps> = ({
   paymentMethod,
+  paymentStatus = "completed",
   isDarkMode,
 }) => {
+  const getPaymentStatusIcon = (status: string) => {
+    switch (status.toLowerCase()) {
+      case "completed":
+      case "paid":
+        return <CheckCircle className="text-green-600" size={20} />;
+      case "pending":
+        return <Clock className="text-yellow-600" size={20} />;
+      case "failed":
+        return <AlertCircle className="text-red-600" size={20} />;
+      default:
+        return <Smartphone className="text-green-600" size={20} />;
+    }
+  };
+
+  const getPaymentStatusText = (status: string) => {
+    switch (status.toLowerCase()) {
+      case "completed":
+      case "paid":
+        return "Payment completed";
+      case "pending":
+        return "Payment pending";
+      case "failed":
+        return "Payment failed";
+      default:
+        return "Payment completed";
+    }
+  };
+
   return (
     <div
       className={`${
@@ -24,7 +54,7 @@ const PaymentInformation: React.FC<PaymentInformationProps> = ({
         Payment Information
       </h2>
       <div className="flex items-center space-x-3">
-        <Smartphone className="text-green-600" size={20} />
+        {getPaymentStatusIcon(paymentStatus)}
         <div>
           <p
             className={`text-md font-semibold ${
@@ -38,7 +68,7 @@ const PaymentInformation: React.FC<PaymentInformationProps> = ({
               isDarkMode ? "text-gray-400" : "text-gray-500"
             }`}
           >
-            Payment completed
+            {getPaymentStatusText(paymentStatus)}
           </p>
         </div>
       </div>

@@ -40,7 +40,7 @@ const CancelModal: React.FC<CancelModalProps> = ({
             disabled={isLoading}
             className="bg-destructive hover:bg-destructive/90"
           >
-            {isLoading ? "Deleting..." : "Delete"}
+            {isLoading ? "Cancelling..." : "Cancel"}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
